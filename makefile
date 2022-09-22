@@ -12,14 +12,13 @@ encaps.o \
 eig.o \
 ic.o	\
 omegaIC.o \
-omegaREN.o \
 fieldEuler.o \
 fieldLeap.o \
 fieldFlux.o \
 energy.o \
 pbc.o \
 zeros.o \
-photonkink.o \
+photonkinkMain.o \
 
 
 # Program name

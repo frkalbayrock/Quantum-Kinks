@@ -16,8 +16,8 @@ integer :: j,k
      do j=lx,rx
           do k=lx,rx
                if(j.eq.k) then
-                    omega(j,k)=(2./dx**2) - mphi**2 &
-                              + 3.*lambda*phi(j,0)**2 + alpha*psi(j,0)**2
+                    omega(j,k)=(2./dx**2) + mrho**2 &
+                              + alpha*phi(j,0)**2 + beta*psi(j,0)**2
                else if (j.eq.(k+1)) then
                     omega(j,k) = -1./dx**2.
                else if (j.eq.(k-1)) then

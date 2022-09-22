@@ -25,7 +25,7 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
         
         x = dble(j)*dx
         !~~initial condition for PHI~~!
-        phi(j,0)    = eta + 0.15d0!- 0.42264d0
+        phi(j,0)    = eta !+ 0.15d0!- 0.42264d0
         dphidt(j,0) = 0.0     !!not sure about this
 
 

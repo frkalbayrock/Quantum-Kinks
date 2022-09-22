@@ -29,31 +29,21 @@ integer :: j,nnl,nnr,t,k
         meanphiSq = meanphiSq + z(1,j,k,t)**2 + z(2,j,k,t)**2      
     enddo
 
-    psiFlux(j) = ( ( psi(nnr,t) - 2.*psi(j,t) + psi(nnl,t) )/dx**2 &
-                - ( mpsi**2 + alpha/dx**2*(meanphiSq - meanphiSqINF(j)) &
-                + alpha*phi(j,t)**2 )*psi(j,t) )                     
-    
     phiFlux(j)= ( ( phi(nnr,t) - 2.*phi(j,t) + phi(nnl,t) )/dx**2  &
-                + ( mphi**2 - 3.*lambda/dx**2*(meanphiSq - meanphiSqINF(j)) &
-                - alpha*psi(j,t)**2 )*phi(j,t) &
+                + ( mphi**2 - alpha/dx**2*(meanphiSq - meanphiSqINF(j))) &
+                   *phi(j,t) &
                 - lambda*(phi(j,t)**3) )
-    ! !!TESTING!!
-    ! phiFlux(j)= 0
 
+    psiFlux(j)= ( ( psi(nnr,t) - 2.*psi(j,t) + psi(nnl,t) )/dx**2 &
+                - ( mpsi**2 + beta/dx**2*(meanphiSq - meanphiSqINF(j))) &
+                   *psi(j,t) )                     
+    
 
     do k=lx,rx
         zflux(1,j,k) = ( ( z(1,nnr,k,t) - 2.*z(1,j,k,t) + z(1,nnl,k,t) )/dx**2 &
-                       + ( mphi**2 - 3.*lambda*phi(j,t)**2 - alpha*psi(j,t)**2 ) * z(1,j,k,t) )
+                       - ( mrho**2 + alpha*phi(j,t)**2 + beta*psi(j,t)**2 ) * z(1,j,k,t) )
         zflux(2,j,k) = ( ( z(2,nnr,k,t) - 2.*z(2,j,k,t) + z(2,nnl,k,t) )/dx**2 &
-                       + ( mphi**2 - 3.*lambda*phi(j,t)**2 - alpha*psi(j,t)**2 ) * z(2,j,k,t) )
-
-        ! !!TESTING!!
-        ! zflux(1,j,k) = ( ( z(1,nnr,k,t) - 2.*z(1,j,k,t) + z(1,nnl,k,t) )/dx**2 &
-        !     + ( mphi**2 - 3.*lambda*eta**2 - alpha*psi(j,t)**2 ) * z(1,j,k,t) )
-        ! zflux(2,j,k) = ( ( z(2,nnr,k,t) - 2.*z(2,j,k,t) + z(2,nnl,k,t) )/dx**2 &
-        !     + ( mphi**2 - 3.*lambda*eta**2 - alpha*psi(j,t)**2 ) * z(2,j,k,t) )
-
-        ! !!TESTING!!               
+                       - ( mrho**2 + alpha*phi(j,t)**2 + beta*psi(j,t)**2 ) * z(2,j,k,t) )        
     enddo
 
     
