@@ -13,8 +13,8 @@ integer :: j, k
 double precision :: x
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision, parameter :: g_amp = 1.0
-double precision, parameter :: x0 = 20
+double precision, parameter :: g_amp = 5.0
+double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 double precision, parameter :: g_v=-0.6
 double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
@@ -35,6 +35,8 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
         dpsidt(j,0) = 2*g_amp* g_k* g_v* g_gamma**2* ( (x-x0)* exp(-g_k*(g_gamma*(x-x0))**2)  &
                     - (x+x0)* exp(-g_k*(g_gamma*(x+x0))**2))
         !___________________________________!
+
+
         
         write(20,*) phi(j,0)
         write(21,*) psi(j,0)

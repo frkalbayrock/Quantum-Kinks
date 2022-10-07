@@ -44,7 +44,7 @@ for m=1:time_steps
         xlabel('x')
         ylabel('\psi(x)') 
         grid on;
-        axis([lx rx -2 2]);
+        axis([lx rx -10 10]);
         %axis([-60 60 -2.1 2.1]);
         pbaspect([1 1 1]);
         pause(0.000001)

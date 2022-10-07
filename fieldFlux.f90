@@ -36,7 +36,7 @@ integer :: j,nnl,nnr,t,k
 
     psiFlux(j)= ( ( psi(nnr,t) - 2.*psi(j,t) + psi(nnl,t) )/dx**2 &
                 - ( mpsi**2 + beta/dx**2*(meanphiSq - meanphiSqINF(j))) &
-                   *psi(j,t) )                     
+                   *psi(j,t) )            
     
 
     do k=lx,rx

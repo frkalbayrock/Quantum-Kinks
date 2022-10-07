@@ -12,6 +12,10 @@ integer :: zero_counter
 integer :: t1,t2,rate          !CPU TIMER TESTING
 logical :: secondLeap 
 double precision :: totalE
+!!TESTING!
+double precision :: meanphiSq
+open(file='renorm2point.dat', unit=1001)
+!!
 
 
 
@@ -55,52 +59,75 @@ call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
 write(3,*)totalE
 
-!~~~~~~~~~~~~~~~~~~~~~~TIME EVOLUTION~~~~~~~~~~~~~~~~~~~~~!
-do t=1,time_steps
-
-    !--New Iteration Scheme
-    secondLeap=.False.
-    !~~~~~~~First Iteration~~~~~~~!
-    call fieldEuler(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
-    !call fieldAverageHalfStep(phi,dphidt,psi,dpsidt)
-    ! !~~~~~~~Second Iteration~~~~~~~!
-    call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
-    !call fieldAverageHalfStep(phi,dphidt,psi,dpsidt)
-    ! !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
-    secondLeap = .True.
-    call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF) 
-
-
-    
-    
-    !~~update for the next time step~~!
-    do j=lx,rx
-         
-        psi(j,0) = psi(j,1)
-        phi(j,0) = phi(j,1)
-        dpsidt(j,0) = dpsidt(j,1)
-        dphidt(j,0) = dphidt(j,1)
-        do k=lx,rx
-            z(1,j,k,0) = z(1,j,k,1)
-            z(2,j,k,0) = z(2,j,k,1)
-            dzdt(1,j,k,0) = dzdt(1,j,k,1)
-            dzdt(2,j,k,0) = dzdt(2,j,k,1)
-        enddo
-
-        write(1,*) phi(j,1)
-        write(2,*) psi(j,1)
-        ! write(5,*) dphidt(j,1)
-
+!!TESTING -checking renormalized exp value: <rho^2>-<rho^2>_0
+do j=lx,rx
+    meanphiSq=0.0
+    do k=lx,rx
+        meanphiSq = meanphiSq + z(1,j,k,0)**2 + z(2,j,k,0)**2      
     enddo
+    write(1001,*)(meanphiSq - meanphiSqINF(j))/dx**2
+    ! write(1001,*) meanphiSqINF(j)
+    ! !!
+    ! if(j.eq.lx+1.OR.j.eq.rx)then
+    !     print*,"ANAN"
+    !     print*,meanphiSqINF(j)
+    ! endif
+    ! !!
+    ! write(1001,*)"x-coord:",j,"renorm",meanphiSq - meanphiSqINF(j)
+    
+    ! if(j.eq.lx+1) then
+    !     print*,"actual:",meanphiSq
+    !     print*,"factor",meanphiSqINF(j)
+    ! endif
+enddo
+!!
 
-    !~~~ Energy Calculation ~~~!
-    call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
-    write(3,*)totalE
+!~~~~~~~~~~~~~~~~~~~~~~TIME EVOLUTION~~~~~~~~~~~~~~~~~~~~~!
+! do t=1,time_steps
 
-    !---Testing finding zeros---!
-    ! call find_zeros(phi,zero_counter)
+!     !--New Iteration Scheme
+!     secondLeap=.False.
+!     !~~~~~~~First Iteration~~~~~~~!
+!     call fieldEuler(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+!     !call fieldAverageHalfStep(phi,dphidt,psi,dpsidt)
+!     ! !~~~~~~~Second Iteration~~~~~~~!
+!     call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
+!     !call fieldAverageHalfStep(phi,dphidt,psi,dpsidt)
+!     ! !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
+!     secondLeap = .True.
+!     call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF) 
 
-enddo 
+
+    
+    
+!     !~~update for the next time step~~!
+!     do j=lx,rx
+         
+!         psi(j,0) = psi(j,1)
+!         phi(j,0) = phi(j,1)
+!         dpsidt(j,0) = dpsidt(j,1)
+!         dphidt(j,0) = dphidt(j,1)
+!         do k=lx,rx
+!             z(1,j,k,0) = z(1,j,k,1)
+!             z(2,j,k,0) = z(2,j,k,1)
+!             dzdt(1,j,k,0) = dzdt(1,j,k,1)
+!             dzdt(2,j,k,0) = dzdt(2,j,k,1)
+!         enddo
+
+!         write(1,*) phi(j,1)
+!         write(2,*) psi(j,1)
+!         ! write(5,*) dphidt(j,1)
+
+!     enddo
+
+!     !~~~ Energy Calculation ~~~!
+!     call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+!     write(3,*)totalE
+
+!     !---Testing finding zeros---!
+!     ! call find_zeros(phi,zero_counter)
+
+! enddo 
 
 
 close(unit=1)
@@ -110,7 +137,8 @@ close(unit=4)
 ! close(unit=5)
 close(unit=20)
 close(unit=21)
-
+!!
+close(1001)
 
 call system_clock(count=t2)
 print*, 'cpu time:  ', real(t2-t1)/real(rate)

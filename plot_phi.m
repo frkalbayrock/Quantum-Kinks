@@ -46,7 +46,7 @@ for m=1:time_steps
         ylabel('\phi(x)') 
         grid on;
         % axis([lx rx 0.99 1.01]);
-        axis([lx rx -3 3]);
+        axis([lx rx  -3 3]);
         %axis([-60 60 -2.1 2.1]);
         pbaspect([1 1 1]);
         pause(0.0001)
