@@ -79,14 +79,14 @@ do j=lx,rx
     
     !!TESTING!!
     if (secondLeap.eqv..True.) then
-        if (j.eq.0) then
+        ! if (j.eq.0) then
             meanphiSq=0.0
             do k=lx,rx
                 meanphiSq = meanphiSq + z(1,j,k,1)**2 + z(2,j,k,1)**2      
             enddo
-            write(3001,*) meanphiSq - meanphiSqINF(j)
-            write(3002,*)3*lambda*phi(j,1)**2 -mphi**2 +alpha*psi(j,1)**2
-        endif
+            write(1001,*) meanphiSq - meanphiSqINF(j)
+            ! write(3002,*)3*lambda*phi(j,1)**2 -mphi**2 +alpha*psi(j,1)**2
+        ! endif
         
     endif
     !!TESTING

@@ -11,11 +11,14 @@ integer :: j,k,nnl,nnr
 double precision :: intEZ, gEZ, kEZ, pEZ, kEF, gEF, pEF, intEF
 double precision :: classicalEF , quantumEZ, sumE, totalE
 double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization  
+
 !!TESTING
 double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi
 double precision :: totalPEphi, totalKEphi,totalGEphi
 double precision :: totalPEpsi, totalKEpsi,totalGEpsi
+double precision :: EDphi, EDpsi
 
+!Total respective energies
 open(file='data/energies/energyPHI.dat',unit=1901)
 open(file='data/energies/energyPSII.dat',unit=1902)
 open(file='data/energies/phiPotenergy.dat',unit=1903)
@@ -25,6 +28,10 @@ open(file='data/energies/psiPotenergy.dat',unit=1906)
 open(file='data/energies/psiKinenergy.dat',unit=1907)
 open(file='data/energies/psiGradenergy.dat',unit=1908)
 
+!Energy densities
+open(file='data/energies/phi-ED.dat',unit=1951)
+open(file='data/energies/psi-ED.dat',unit=1952)
+open(file='data/energies/Z-ED.dat',unit=1953)
 !!TESTING
 
 !Initialize energy densities and energy
@@ -44,6 +51,10 @@ totalGEphi=0.
 totalKEpsi=0.
 totalPEpsi=0.
 totalGEpsi=0.
+!!
+EDphi=0.
+EDpsi=0.
+!!
 
 do j=lx,rx
     ! call derivative(j,0,phi,dphidx) 
@@ -57,37 +68,43 @@ do j=lx,rx
     dpsidx(j,0) = (psi(nnr,0) - psi(j,0))/dx 
     gEF = ( (dphidx(j,0))**2. + (dpsidx(j,0))**2. )/2.
     !Potential energy density of phi and psi 
-    pEF = (-(mphi*phi(j,0))**2. + (mpsi*psi(j,0))**2.)/2. + (lambda*(phi(j,0))**4.)/4. &
-            +(lambda*eta**4.)/4.
-    !Interaction energy density of phi and psi
-    intEF = (alpha*(psi(j,0)*phi(j,0))**2.)/2.
+    pEF = (-(mphi*phi(j,0))**2. + (mpsi*psi(j,0))**2.)/2. + (lambda*(phi(j,0))**4.)/4. !& 
+            !+(lambda*eta**4.)/4.
+    !Interaction energy density of phi and psi 
+    intEF = 0.
     !Total classical energy density (phi,psi)
     classicalEF = kEF + gEF + pEF + intEF
 
-    ! !!TESTING!!
-    ! !Turn off interaction and let's check individual energies
-    ! !PHI
-    ! kEphi = ((dphidt(j,0))**2.)/2
-    ! gEphi = ((dphidx(j,0))**2.)/2
-    ! ! pEphi = (-(mphi*phi(j,0))**2.)/2 +(lambda*(phi(j,0))**4.)/4. +(lambda*eta**4.)/4.
-    ! pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
+    !!TESTING!!
+    !Turn off interaction and let's check individual energies
+    !PHI
+    kEphi = ((dphidt(j,0))**2.)/2
+    gEphi = ((dphidx(j,0))**2.)/2
+    ! pEphi = (-(mphi*phi(j,0))**2.)/2 +(lambda*(phi(j,0))**4.)/4. +(lambda*eta**4.)/4.
+    pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
 
-    ! totalEphi = totalEphi +  dx*(kephi + gEphi + pEphi)
-    ! totalPEphi = totalPEphi + dx*(pEphi)
-    ! totalKEphi = totalKEphi + dx*(kEphi)
-    ! totalGEphi = totalGEphi + dx*(gEphi)
+    EDphi = kephi + gEphi + pEphi
+    totalEphi = totalEphi +  dx*(EDphi)
+    totalPEphi = totalPEphi + dx*(pEphi)
+    totalKEphi = totalKEphi + dx*(kEphi)
+    totalGEphi = totalGEphi + dx*(gEphi)
+    !! Write phi energy density 
+    write(1951,*)EDphi
 
-    ! !PSI
-    ! kEpsi = ((dpsidt(j,0))**2. )/2.
-    ! gEpsi = ((dpsidx(j,0))**2. )/2.
-    ! pEpsi = ((mpsi*psi(j,0))**2.)/2.
+    !PSI
+    kEpsi = ((dpsidt(j,0))**2. )/2.
+    gEpsi = ((dpsidx(j,0))**2. )/2.
+    pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
-    ! totalEpsi = totalEpsi + dx*(kEpsi + pEpsi + gEpsi)
-    ! totalKEpsi = totalKEpsi + dx*(kEpsi)
-    ! totalPEpsi = totalPEpsi + dx*(pEpsi)
-    ! totalGEpsi = totalGEpsi + dx*(gEpsi)
+    EDpsi = kEpsi + pEpsi + gEpsi
+    totalEpsi = totalEpsi + dx*(EDpsi)
+    totalKEpsi = totalKEpsi + dx*(kEpsi)
+    totalPEpsi = totalPEpsi + dx*(pEpsi)
+    totalGEpsi = totalGEpsi + dx*(gEpsi)
+    !! Write psi energy density 
+    write(1952,*)EDpsi
     
-    ! !!TESTING!!
+    !!TESTING!!
 
     !Initialize energy density of Z
     kEZ = 0.
@@ -100,19 +117,21 @@ do j=lx,rx
         !Gradient energy density of  Z 
         gEZ = gEZ + (   ( (z(1,nnr,k,0)-z(1,j,k,0))/dx )**2. &
                       + ( (z(2,nnr,k,0)-z(2,j,k,0))/dx )**2. )/2.          
-        !Potential energy density of Z
-        pEZ = pEZ + ( -mphi**2. * ( z(1,j,k,0)**2. + z(2,j,k,0)**2. ) )/2. 
-        !Interaction energy density of  Z-phi, Z-psi
-        intEZ = intEZ + (3.*lambda/2.*phi(j,0)**2. + alpha/2.*psi(j,0)**2.)&
+        !Potential energy density of Z 
+        pEZ = pEZ + ( mrho**2. * ( z(1,j,k,0)**2. + z(2,j,k,0)**2. ) )/2. 
+        !Interaction energy density of  Z-phi, Z-psi 
+        intEZ = intEZ + (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)&
                             *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )          
     enddo
 
     !Renormalization 
-    intEZ = intEZ - (3.*lambda/2.*phi(j,0)**2. + alpha/2.*psi(j,0)**2.)*meanphiSqINF(j)
-    
+    intEZ = intEZ - (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
+        
     !Total energy density of Z along with interactions
     quantumEZ = (kEZ + gEZ + pEZ + intEZ)/dx**2         !<--Overall 1/dx^2 factor added here
-    !  print*,"qauntumEZ",quantumEZ
+    !! Write Z energy density 
+    write(1953,*)quantumEZ
+
     !Total energy density
     sumE =  classicalEF + quantumEZ
 
