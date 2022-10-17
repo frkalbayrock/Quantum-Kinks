@@ -13,6 +13,10 @@ integer :: t1,t2,rate          !CPU TIMER TESTING
 logical :: secondLeap 
 double precision :: totalE
 !!TESTING!
+double precision , dimension(2,lx:rx,lx:rx,0:1) :: zREN, dzdtREN      
+double precision , dimension(lx:rx,lx:rx) :: S_omgREN, invS_omgREN
+double precision , dimension(lx:rx)     ::  meanphiSqINFREN    
+!!
 double precision :: meanphiSq
 open(file='renorm2point.dat', unit=1001)
 !!
@@ -53,10 +57,10 @@ print*,"Number of time steps:",time_steps
 
 
 !~~~INITIAL VALUES~~~!  
-call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,zREN,dzdtREN,meanphiSqINFREN)!!change!!
 
 !Initial total energy of the system
-call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE,zREN,dzdtREN,meanphiSqINFREN)!!change!!
 write(3,*)totalE
 
 !!TESTING -checking renormalized exp value: <rho^2>-<rho^2>_0

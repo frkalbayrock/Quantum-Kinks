@@ -84,7 +84,7 @@ do j=lx,rx
             do k=lx,rx
                 meanphiSq = meanphiSq + z(1,j,k,1)**2 + z(2,j,k,1)**2      
             enddo
-            write(1001,*) meanphiSq - meanphiSqINF(j)
+            write(1001,*) (meanphiSq - meanphiSqINF(j))/dx**2
             ! write(3002,*)3*lambda*phi(j,1)**2 -mphi**2 +alpha*psi(j,1)**2
         ! endif
         

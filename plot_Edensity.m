@@ -1,8 +1,8 @@
 clear all 
 
-fileamp1 = fopen("data/energies/phi-ED.dat", "r");
-fileamp2 = fopen("data/energies/psi-ED.dat", "r");
-fileamp3 = fopen("data/energies/Z-ED.dat", "r");
+fileamp(1) = fopen("data/energies/phi-ED.dat", "r");
+fileamp(2) = fopen("data/energies/psi-ED.dat", "r");
+fileamp(3) = fopen("data/energies/Z-ED.dat", "r");
 %Initilize the arrays
 coordX(1)=0;
 coordY1(1)=0;
@@ -32,25 +32,27 @@ for n=0:size-1
     coordX(n+1) = lx + n*dx;
 end
 
+for m=3:3
+    %---Get data
+    coordY = fscanf(fileamp(m),'%f',size); 
 
-%---Get data
-coordY1 = fscanf(fileamp1,'%f',size); 
-coordY2 = fscanf(fileamp2,'%f',size); 
-coordY3 = fscanf(fileamp3,'%f',size); 
 
-%---Plot graph
-plot(coordX,coordY1,'-',coordX,coordY2,'r',coordX,coordY3,'g');
-legend('$\phi$','$\psi$','$\rho$','Interpreter','latex','FontSize',16,'TextColor','blue')
-hold on;
+    %---Plot graph
+    plot(coordX,coordY)
+    hold on;
+end
 
-%---Decoration
-title('Energy Density of 3-fields ') 
-xlabel('x')
-ylabel('H(x)') 
-grid on;
-% axis([lx rx -1 6]);
-pbaspect([1 1 1]);
-hold off;
+    %---Decoration
+    title('Energy Density of 3-fields ') 
+    xlabel('x')
+    ylabel('H(x)') 
+    legend('$\phi$','$\psi$','$\rho$','Interpreter','latex','FontSize',16,'TextColor','blue')
+    grid on;
+    % axis([lx rx -5 15]);
+    pbaspect([1 1 1]);
+    hold off;
+
+
 
 % %---Save the plot
 % folderName='Plots and movies/';
