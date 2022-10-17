@@ -45,7 +45,7 @@ for m=1:time_steps
         xlabel('x')
         ylabel('<\rho^2>_R') 
         grid on;
-        axis([lx rx  -0.1 0.1]);
+        % axis([lx rx  -0.1 0.1]);
         pbaspect([1 1 1]);
         pause(0.0001)
 

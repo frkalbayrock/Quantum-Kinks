@@ -43,7 +43,7 @@ title('Initial Field Configuration of \psi(x) at t=0')
 xlabel('x')
 ylabel('\psi(x)')    
 grid on;
-axis([lx rx -2 2]);
+axis([lx rx -6 6]);
 pbaspect([1 1 1]);
 pause(0.000001)
   
