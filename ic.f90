@@ -1,4 +1,4 @@
-subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,zREN,dzdtREN,meanphiSqINFREN)!!change!!
 
 !This subroutine sets the initial conditions for fields to be time evolved. 
 !The field arrays: f(k,m); k:discrete space coordinate  //  m: time coordinate--0:present 1:new time step
@@ -13,13 +13,21 @@ integer :: j, k
 double precision :: x
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision, parameter :: g_amp = 1.0
-double precision, parameter :: x0 = 20
+double precision, parameter :: g_amp = 5.0
+double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 double precision, parameter :: g_v=-0.6
 double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
 !-----------------------------------------------------!
 
+!!TESTING
+double precision , dimension(2,lx:rx,lx:rx,0:1) :: zREN, dzdtREN      
+double precision , dimension(lx:rx,lx:rx) :: S_omgREN, invS_omgREN
+double precision , dimension(lx:rx)     ::  meanphiSqINFREN    
+open(file="meanphiINF.dat",unit=250)
+open(file="meanphiINFREN.dat",unit=251)
+
+!!
 
     do j=lx,rx
         
@@ -35,6 +43,7 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
         dpsidt(j,0) = 2*g_amp* g_k* g_v* g_gamma**2* ( (x-x0)* exp(-g_k*(g_gamma*(x-x0))**2)  &
                     - (x+x0)* exp(-g_k*(g_gamma*(x+x0))**2))
         !___________________________________!
+
         
         write(20,*) phi(j,0)
         write(21,*) psi(j,0)
@@ -54,13 +63,11 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
         enddo
     enddo
 
-
     ! meanphiSqINF = 0.
     ! do k=lx,rx
     !     meanphiSqINF = meanphiSqINF + (z(1,rx,k,0)**2 + z(2,rx,k,0)**2)
     ! enddo
 
-    
     do j=lx,rx
         meanphiSqINF(j) = 0.
         do k=lx,rx
@@ -82,7 +89,6 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
           dzdtREN(1,j,k,0) = sqrt(dx/2.)*S_omgREN(j,k)
 
         enddo
-        ! write(250,*)meanphiSqINF(j)
     enddo
 
     do j=lx,rx
@@ -93,34 +99,6 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
         write(251,*)meanphiSqINFREN(j)
     enddo
     !!
-
-
-    
-
-
-
-    ! !!TESTING - Considering lambda=0 case separately so we can do renorm correctly and compare with the current way.
-    ! call omegaREN(phi,psi,S_omgREN,invS_omgREN)  
-    ! do j=lx,rx
-    !     do k=lx,rx
-    
-    !       zREN(1,j,k,0)    = 0.
-    !       dzdtREN(2,j,k,0) = 0.
-
-    !       zREN(2,j,k,0)    = -sqrt(dx/2.)*invS_omgREN(j,k)
-    !       dzdtREN(1,j,k,0) = sqrt(dx/2.)*S_omgREN(j,k)
-
-    !     enddo
-    ! enddo
-
-    ! do j=lx,rx
-    !     meanphiSqINFREN(j) = 0.
-    !     do k=lx,rx
-    !         meanphiSqINFREN(j) = meanphiSqINFREN(j) + (zREN(1,j,k,0)**2 + zREN(2,j,k,0)**2)
-    !     enddo
-    !     write(251,*)meanphiSqINFREN(j)
-    ! enddo
-    ! !!
 
 
     

@@ -12,6 +12,14 @@ integer :: zero_counter
 integer :: t1,t2,rate          !CPU TIMER TESTING
 logical :: secondLeap 
 double precision :: totalE
+!!TESTING!
+double precision , dimension(2,lx:rx,lx:rx,0:1) :: zREN, dzdtREN      
+double precision , dimension(lx:rx,lx:rx) :: S_omgREN, invS_omgREN
+double precision , dimension(lx:rx)     ::  meanphiSqINFREN    
+!!
+double precision :: meanphiSq
+open(file='renorm2point.dat', unit=1001)
+!!
 
 
 
@@ -49,11 +57,34 @@ print*,"Number of time steps:",time_steps
 
 
 !~~~INITIAL VALUES~~~!  
-call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,zREN,dzdtREN,meanphiSqINFREN)!!change!!
 
 !Initial total energy of the system
-call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE,zREN,dzdtREN,meanphiSqINFREN)!!change!!
 write(3,*)totalE
+
+!!TESTING -checking renormalized exp value: <rho^2>-<rho^2>_0
+do j=lx,rx
+    meanphiSq=0.0
+    do k=lx,rx
+        meanphiSq = meanphiSq + z(1,j,k,0)**2 + z(2,j,k,0)**2      
+    enddo
+    write(1001,*)(meanphiSq - meanphiSqINF(j))/dx**2
+    ! write(1001,*) meanphiSqINF(j)
+    ! !!
+    ! if(j.eq.lx+1.OR.j.eq.rx)then
+    !     print*,"ANAN"
+    !     print*,meanphiSqINF(j)
+    ! endif
+    ! !!
+    ! write(1001,*)"x-coord:",j,"renorm",meanphiSq - meanphiSqINF(j)
+    
+    ! if(j.eq.lx+1) then
+    !     print*,"actual:",meanphiSq
+    !     print*,"factor",meanphiSqINF(j)
+    ! endif
+enddo
+!!
 
 !~~~~~~~~~~~~~~~~~~~~~~TIME EVOLUTION~~~~~~~~~~~~~~~~~~~~~!
 ! do t=1,time_steps
@@ -110,7 +141,8 @@ close(unit=4)
 ! close(unit=5)
 close(unit=20)
 close(unit=21)
-
+!!
+close(1001)
 
 call system_clock(count=t2)
 print*, 'cpu time:  ', real(t2-t1)/real(rate)

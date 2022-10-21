@@ -55,12 +55,7 @@ subroutine find_zeros(f,counter)
     
         flag=0
     enddo
-    ! print*,'Number of Zeros:',counter
-    ! if(counter.be.1) then
-    !     print*,"Found a possible kink!"
-        
-    !     write(,*)
-
+    print*,'Number of Zeros:',counter
     close(unit=0)
     
     return
