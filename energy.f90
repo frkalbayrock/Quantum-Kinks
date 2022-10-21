@@ -1,4 +1,4 @@
-subroutine energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE,zREN,dzdtREN,meanphisqINFREN)!!change!!
+subroutine energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)!,zREN,dzdtREN,meanphisqINFREN)!!change!!
 
 !This subroutine calculates the total energy of 
 !our system of three(psi\phi+rho) fields according to the Hamiltonian
@@ -136,21 +136,21 @@ do j=lx,rx
     !Renormalization 
     intEZ = intEZ - (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
         
-    !!TESTING!!
-    !Initialize energy density of Z
-    kEZREN = 0.
-    gEZREN = 0.
-    pEZREN = 0.
-    do k=lx,rx
-        !Kinetic energy density of  Z 
-        kEZREN = kEZREN + (dzdtREN(1,j,k,0)**2. + dzdtREN(2,j,k,0)**2.)/2.
-        !Gradient energy density of  Z 
-        gEZREN = gEZREN + (   ( (zREN(1,nnr,k,0)-zREN(1,j,k,0))/dx )**2. &
-                      + ( (zREN(2,nnr,k,0)-zREN(2,j,k,0))/dx )**2. )/2.          
-        !Potential energy density of Z 
-        pEZREN = pEZREN + ( mrho**2. * ( zREN(1,j,k,0)**2. + zREN(2,j,k,0)**2. ) )/2.         
-    enddo
-    !!TESTING!!
+    ! !!TESTING!!
+    ! !Initialize energy density of Z
+    ! kEZREN = 0.
+    ! gEZREN = 0.
+    ! pEZREN = 0.
+    ! do k=lx,rx
+    !     !Kinetic energy density of  Z 
+    !     kEZREN = kEZREN + (dzdtREN(1,j,k,0)**2. + dzdtREN(2,j,k,0)**2.)/2.
+    !     !Gradient energy density of  Z 
+    !     gEZREN = gEZREN + (   ( (zREN(1,nnr,k,0)-zREN(1,j,k,0))/dx )**2. &
+    !                   + ( (zREN(2,nnr,k,0)-zREN(2,j,k,0))/dx )**2. )/2.          
+    !     !Potential energy density of Z 
+    !     pEZREN = pEZREN + ( mrho**2. * ( zREN(1,j,k,0)**2. + zREN(2,j,k,0)**2. ) )/2.         
+    ! enddo
+    ! !!TESTING!!
 
 
 
@@ -158,10 +158,10 @@ do j=lx,rx
     !Total energy density of Z along with interactions
     quantumEZ = (kEZ + gEZ + pEZ + intEZ)/dx**2      !<--Overall 1/dx^2 factor added here
 
-    !!ANOTHER TESTING!!
-    !!Second Renormalization
-    quantumEZ = quantumEZ - (kEZREN+gEZREN+pEZREN)/dx**2
-    !!
+    ! !!ANOTHER TESTING!!
+    ! !!Second Renormalization
+    ! quantumEZ = quantumEZ - (kEZREN+gEZREN+pEZREN)/dx**2
+    ! !!
 
     !! Write Z energy density and total Z-energy
     write(1953,*)quantumEZ
