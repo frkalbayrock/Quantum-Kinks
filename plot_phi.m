@@ -63,7 +63,7 @@ folderName='Plots and movies/';
 graphName='phi-field evolution';
 fileName=append(folderName,graphName);
 movieWriter = VideoWriter(fileName,'MPEG-4');
-movieWriter.FrameRate=20;
+movieWriter.FrameRate=30;
 open(movieWriter);
 writeVideo(movieWriter,flipBook);
 close(movieWriter)

@@ -77,19 +77,6 @@ do j=lx,rx
         dzdt(2,j,k,1) = dzdtTemp(2,j,k,1)
     enddo
     
-    !!TESTING!!
-    if (secondLeap.eqv..True.) then
-        ! if (j.eq.0) then
-            meanphiSq=0.0
-            do k=lx,rx
-                meanphiSq = meanphiSq + z(1,j,k,1)**2 + z(2,j,k,1)**2      
-            enddo
-            write(1001,*) (meanphiSq - meanphiSqINF(j))/dx**2
-            ! write(3002,*)3*lambda*phi(j,1)**2 -mphi**2 +alpha*psi(j,1)**2
-        ! endif
-        
-    endif
-    !!TESTING
 enddo
 
 

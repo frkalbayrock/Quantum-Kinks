@@ -1,4 +1,4 @@
-subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,zREN,dzdtREN,meanphiSqINFREN)!!change!!
+subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
 !This subroutine sets the initial conditions for fields to be time evolved. 
 !The field arrays: f(k,m); k:discrete space coordinate  //  m: time coordinate--0:present 1:new time step
@@ -20,14 +20,7 @@ double precision, parameter :: g_v=-0.6
 double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
 !-----------------------------------------------------!
 
-!!TESTING
-double precision , dimension(2,lx:rx,lx:rx,0:1) :: zREN, dzdtREN      
-double precision , dimension(lx:rx,lx:rx) :: S_omgREN, invS_omgREN
-double precision , dimension(lx:rx)     ::  meanphiSqINFREN    
-open(file="meanphiINF.dat",unit=250)
-open(file="meanphiINFREN.dat",unit=251)
 
-!!
 
     do j=lx,rx
         
@@ -73,36 +66,7 @@ open(file="meanphiINFREN.dat",unit=251)
         do k=lx,rx
             meanphiSqINF(j) = meanphiSqINF(j) + (z(1,rx,k,0)**2 + z(2,rx,k,0)**2)
         enddo
-        write(250,*)meanphiSqINF(j)
     enddo
-
-
-    !!TESTING
-    call omegaREN(phi,psi,S_omgREN,invS_omgREN)  
-    do j=lx,rx
-        do k=lx,rx
-    
-          zREN(1,j,k,0)    = 0.
-          dzdtREN(2,j,k,0) = 0.
-
-          zREN(2,j,k,0)    = -sqrt(dx/2.)*invS_omgREN(j,k)
-          dzdtREN(1,j,k,0) = sqrt(dx/2.)*S_omgREN(j,k)
-
-        enddo
-    enddo
-
-    do j=lx,rx
-        meanphiSqINFREN(j) = 0.
-        do k=lx,rx
-            meanphiSqINFREN(j) = meanphiSqINFREN(j) + (zREN(1,j,k,0)**2 + zREN(2,j,k,0)**2)
-        enddo
-        write(251,*)meanphiSqINFREN(j)
-    enddo
-    !!
-
-
-    
-
 
 
     
