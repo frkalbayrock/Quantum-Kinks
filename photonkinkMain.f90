@@ -27,6 +27,8 @@ open(file = 'data/info.dat',unit = 4)
 ! open(file = 'data/dphidt.dat', unit = 5)
 open(file = 'data/initial configuration_phi.dat', unit = 20)
 open(file = 'data/initial configuration_psi.dat', unit = 21)
+open(file = 'data/initial rhoSquare.dat', unit = 22)
+
 
 
 !--Write Info For Graphs--!
@@ -108,6 +110,7 @@ close(unit=4)
 ! close(unit=5)
 close(unit=20)
 close(unit=21)
+close(unit=22)
 
 !CPU timer end
 call system_clock(count=t2)

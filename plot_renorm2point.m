@@ -1,6 +1,6 @@
 clear all 
 
-fileamp = fopen("renorm2point.dat", "r");
+fileamp = fopen("data/renorm2point.dat", "r");
 %Initilize the arrays
 coordX(1)=0;
 coordY(1)=0;

@@ -8,12 +8,13 @@ include 'parameters.inc'
 double precision , dimension(lx:rx,0:1) :: phi, dphidt , psi, dpsidt  !Fields and their time derivatives
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt            !CQC Matrices 
 double precision , dimension(lx:rx,lx:rx) :: S_omgZero, invS_omgZero  !S:sqrt --> sqrt(omega_zero) and inverse[sqrt(omega_zero)]
-double precision , dimension(lx:rx)     ::  meanphiSqINF                                     !<phi_q^2> at t=0 and alpha=0 used for renormalization  
+double precision , dimension(lx:rx)     ::  meanphiSqINF   
+double precision ::  meanphiSq                                  !<phi_q^2> at t=0 and alpha=0 used for renormalization  
 integer :: j, k
 double precision :: x
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision, parameter :: g_amp = 5.0
+double precision, parameter :: g_amp = 9.4
 double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 double precision, parameter :: g_v=-0.6
@@ -46,12 +47,12 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
     call omegaIC(phi,psi,S_omgZero,invS_omgZero)  
     do j=lx,rx
         do k=lx,rx
-    
-          z(1,j,k,0)    = 0.
-          dzdt(2,j,k,0) = 0.
+            !~~initial condition for z and dzdt
+            z(1,j,k,0)    = 0.
+            dzdt(2,j,k,0) = 0.
 
-          z(2,j,k,0)    = -sqrt(dx/2.)*invS_omgZero(j,k)
-          dzdt(1,j,k,0) = sqrt(dx/2.)*S_omgZero(j,k)
+            z(2,j,k,0)    = -sqrt(dx/2.)*invS_omgZero(j,k)
+            dzdt(1,j,k,0) = sqrt(dx/2.)*S_omgZero(j,k)
 
         enddo
     enddo
@@ -60,6 +61,17 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
     ! do k=lx,rx
     !     meanphiSqINF = meanphiSqINF + (z(1,rx,k,0)**2 + z(2,rx,k,0)**2)
     ! enddo
+
+    !~~initial condition of <rho^2>
+    
+    
+    do j=lx,rx
+        meanphiSq=0.0
+        do k=lx,rx
+            meanphiSq = meanphiSq + (z(1,j,k,0)**2 + z(2,j,k,0)**2)
+        enddo
+        write(22,*)   meanphiSq/dx**2
+    enddo
 
     do j=lx,rx
         meanphiSqINF(j) = 0.
