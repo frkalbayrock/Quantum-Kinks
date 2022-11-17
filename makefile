@@ -13,7 +13,7 @@ eig.o \
 ic.o	\
 omegaIC.o \
 omegaREN.o \
-fieldEuler.o \
+fieldHalfEuler.o \
 fieldLeap.o \
 fieldFlux.o \
 energy.o \

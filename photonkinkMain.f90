@@ -56,21 +56,19 @@ call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 !Initial total energy of the system
 call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
 write(3,*)totalE
+print*,"Total Initial Energy: ",totalE
 
 !~~~~~~~~~~~~~~~~~~~~~~TIME EVOLUTION~~~~~~~~~~~~~~~~~~~~~!
 do t=1,time_steps
 
     !--New Iteration Scheme
-    secondLeap=.False.
+
     !~~~~~~~First Iteration~~~~~~~!
-    call fieldEuler(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
-    !call fieldAverageHalfStep(phi,dphidt,psi,dpsidt)
-    ! !~~~~~~~Second Iteration~~~~~~~!
+    call fieldHalfStepEuler(0,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+    !~~~~~~~Second Iteration~~~~~~~!
     call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
-    !call fieldAverageHalfStep(phi,dphidt,psi,dpsidt)
-    ! !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
-    secondLeap = .True.
-    call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF) 
+    !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
+    call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
 
     !~~update for the next time step~~!

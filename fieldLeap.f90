@@ -35,50 +35,15 @@ do j=lx,rx
     
     call fieldFlux(j,1,phi,phiFlux,psi,psiFlux,z,zflux,meanphiSqINF)
 
-    dpsidtTemp(j,1) = dpsidt(j,0) + dt*( psiFlux(j) )       !dpsidt-tilde(2)
-    dphidtTemp(j,1) = dphidt(j,0) + dt*( phiFlux(j) )       !dphidt-Tilde(2)
-    psiTemp(j,1) = psi(j,0) + dt*( dpsidt(j,1) )            !psi-tilde(2)
-    phiTemp(j,1) = phi(j,0) + dt*( dphidt(j,1) )            !phi-Tilde(2)
+    dpsidt(j,1) = dpsidt(j,0) + dt*( psiFlux(j) )       !dpsidt-(n+1)
+    dphidt(j,1) = dphidt(j,0) + dt*( phiFlux(j) )       !dphidt-(n+1)
+    
     do k=lx,rx
-        dzdtTemp(1,j,k,1) = dzdt(1,j,k,0) + dt*( zflux(1,j,k) )
-        dzdtTemp(2,j,k,1) = dzdt(2,j,k,0) + dt*( zflux(2,j,k) )
-        zTemp(1,j,k,1) = z(1,j,k,0) + dt*( dzdt(1,j,k,1) )
-        zTemp(2,j,k,1) = z(2,j,k,0) + dt*( dzdt(2,j,k,1) )
+        dzdt(1,j,k,1) = dzdt(1,j,k,0) + dt*( zflux(1,j,k) ) !d(Z_real)dt-(n+1)
+        dzdt(2,j,k,1) = dzdt(2,j,k,0) + dt*( zflux(2,j,k) ) !d(Z_imag)dt-(n+1)
     enddo
 
-    !~~Average Half Step --> bar-values (for the first leap only)~~! 
-    if (secondLeap.eqv..False.) then
-        dpsidtTemp(j,1) = ( dpsidt(j,0) + dpsidtTemp(j,1) )/2        !dpsidt-bar(2)
-        dphidtTemp(j,1) = ( dphidt(j,0) + dphidtTemp(j,1) )/2        !dphidt-Bar(2)
-        psiTemp(j,1) = ( psi(j,0) + psiTemp(j,1) )/2                 !psi-bar(2)
-        phiTemp(j,1) = ( phi(j,0) + phiTemp(j,1) )/2                 !phi-Bar(2)
-        do k=lx,rx
-            dzdtTemp(1,j,k,1) = ( dzdt(1,j,k,0) + dzdtTemp(1,j,k,1) )/2
-            dzdtTemp(2,j,k,1) = ( dzdt(2,j,k,0) + dzdtTemp(2,j,k,1) )/2
-            zTemp(1,j,k,1) = ( z(1,j,k,0) + zTemp(1,j,k,1) )/2
-            zTemp(2,j,k,1) = ( z(2,j,k,0) + zTemp(2,j,k,1) )/2
-        enddo
-    endif
-    
 enddo
-
-
-do j=lx,rx
-
-    dpsidt(j,1) = dpsidtTemp(j,1) 
-    dphidt(j,1) = dphidtTemp(j,1) 
-    psi(j,1)    = psiTemp(j,1)
-    phi(j,1)    = phiTemp(j,1)   
-
-    do k=lx,rx
-        z(1,j,k,1) = zTemp(1,j,k,1)
-        z(2,j,k,1) = zTemp(2,j,k,1)
-        dzdt(1,j,k,1) = dzdtTemp(1,j,k,1)
-        dzdt(2,j,k,1) = dzdtTemp(2,j,k,1)
-    enddo
-    
-enddo
-
 
 
 return 
