@@ -23,8 +23,8 @@ do j=lx,rx
     phi(j,1) = phi(j,t) + dt/2.*( dphidt(j,t) )            !phi-(n+1/2)
 
     do k=lx,rx
-        z(1,j,k,1) = z(1,j,k,t) + dt*( dzdt(1,j,k,t) )     !Z_real-(n+1/2)
-        z(2,j,k,1) = z(2,j,k,t) + dt*( dzdt(2,j,k,t) )     !Z_imag-(n+1/2)
+        z(1,j,k,1) = z(1,j,k,t) + dt/2.*( dzdt(1,j,k,t) )     !Z_real-(n+1/2)
+        z(2,j,k,1) = z(2,j,k,t) + dt/2.*( dzdt(2,j,k,t) )     !Z_imag-(n+1/2)
     enddo
 
 enddo
