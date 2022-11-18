@@ -34,6 +34,7 @@
 
 #Folders with data, animations, results etc.
 data/
+dataAll/
 .vscode/
 Plots and movies/
 testing.m

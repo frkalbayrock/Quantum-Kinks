@@ -1,4 +1,4 @@
-subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,amp)
 
 !This subroutine sets the initial conditions for fields to be time evolved. 
 !The field arrays: f(k,m); k:discrete space coordinate  //  m: time coordinate--0:present 1:new time step
@@ -12,16 +12,18 @@ double precision , dimension(lx:rx)     ::  meanphiSqINF
 double precision ::  meanphiSq                                  !<phi_q^2> at t=0 and alpha=0 used for renormalization  
 integer :: j, k
 double precision :: x
+double precision , intent(in) :: amp
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision, parameter :: g_amp = 9.4
+double precision :: g_amp
+! double precision, parameter :: g_amp = 9.4
 double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 double precision, parameter :: g_v=-0.6
 double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
 !-----------------------------------------------------!
 
-
+g_amp=amp
 
     do j=lx,rx
         
@@ -61,17 +63,6 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
     ! do k=lx,rx
     !     meanphiSqINF = meanphiSqINF + (z(1,rx,k,0)**2 + z(2,rx,k,0)**2)
     ! enddo
-
-    !~~initial condition of <rho^2>
-    
-    
-    do j=lx,rx
-        meanphiSq=0.0
-        do k=lx,rx
-            meanphiSq = meanphiSq + (z(1,j,k,0)**2 + z(2,j,k,0)**2)
-        enddo
-        write(22,*)   meanphiSq/dx**2
-    enddo
 
     do j=lx,rx
         meanphiSqINF(j) = 0.

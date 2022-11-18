@@ -1,4 +1,4 @@
-subroutine find_zeros(f,counter) 
+subroutine find_zeros(f,counter,kink_flag) 
     implicit none
     include 'parameters.inc'
     integer j
@@ -9,11 +9,10 @@ subroutine find_zeros(f,counter)
     double precision :: zero
     integer nnr, nnl
     integer :: counter
+    integer :: kink_flag
 
-
-    
+    !Set zero(root) counter to zero initially
     counter=0
-    
    
     open(file='data/zeros.dat',unit=0)
     do j=lx,rx
@@ -22,7 +21,7 @@ subroutine find_zeros(f,counter)
         xj = dble(j)*dx
         xj1= dble(nnl)*dx
         
-        !-Determine if there is change in sign-!
+        !-Determine if there is change in sign or if there exits a zero-!
         if(f(j,1).eq.0) flag=1
         if (f(nnl,1) .lt. 0 .and. f(j,1) .gt. 0) flag=1
         if (f(nnl,1) .gt. 0 .and. f(j,1) .lt. 0) flag=1
@@ -55,7 +54,13 @@ subroutine find_zeros(f,counter)
     
         flag=0
     enddo
-    print*,'Number of Zeros:',counter
+    
+    ! print*,'Number of Zeros:',counter
+
+    if(counter.gt.0) then
+        kink_flag=1    
+    endif
+
     close(unit=0)
     
     return
