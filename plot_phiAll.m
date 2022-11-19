@@ -3,25 +3,25 @@ clear all, close all
 cd dataAll
 mkdir 'Plots and movies/'
 
-for amp=100:101
+for vel=2:2
     
     % clear all, close all
 
-    %Set the amplitude of Psi Gaussians
+    %Set the velocity of Psi Gaussians
     format short
-    amp =  0.10001*amp;
-    stAmp = num2str(amp);
-    stAmp = stAmp(1:4);
-    ampDir=append('amp=',stAmp);
+    vel =  0.0501*vel;
+    stVel = num2str(vel);
+    stVel = stVel(1:4);
+    velDir=append('vel=',stVel);
     
 
-    fileamp = fopen(append(ampDir,'/',"data/phi.dat"), "r");
+    fileamp = fopen(append(velDir,'/',"data/phi.dat"), "r");
     %Initilize the arrays
     coordX(1)=0;
     coordY(1)=0;
     %Get info about left-right ends of discrete space,dx and time steps
-    append(ampDir,'/',"data/info.dat");
-    infofile = fopen(append(ampDir,'/',"data/info.dat"), "r");
+    append(velDir,'/',"data/info.dat");
+    infofile = fopen(append(velDir,'/',"data/info.dat"), "r");
     for i=1:4
         a(i) = fscanf(infofile, '%f',1);
     end
@@ -80,7 +80,7 @@ for amp=100:101
     %--Movie Recording
     folderName='Plots and movies/';
     graphName='phi-field evolution';
-    fileName=append(folderName,ampDir,'-',graphName);
+    fileName=append(folderName,velDir,'-',graphName);
     movieWriter = VideoWriter(fileName,'Motion JPEG AVI');
     movieWriter.FrameRate=30;
     open(movieWriter);

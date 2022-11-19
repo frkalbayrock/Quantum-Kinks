@@ -1,4 +1,4 @@
-subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,amp)
+subroutine initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,vel)
 
 !This subroutine sets the initial conditions for fields to be time evolved. 
 !The field arrays: f(k,m); k:discrete space coordinate  //  m: time coordinate--0:present 1:new time step
@@ -12,18 +12,24 @@ double precision , dimension(lx:rx)     ::  meanphiSqINF
 double precision ::  meanphiSq                                  !<phi_q^2> at t=0 and alpha=0 used for renormalization  
 integer :: j, k
 double precision :: x
-double precision , intent(in) :: amp
+double precision , intent(in) :: vel
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision :: g_amp
-! double precision, parameter :: g_amp = 9.4
+!-Variables that change-!
+! double precision :: g_amp
+double precision ::  g_v
+double precision :: g_gamma
+
+double precision, parameter :: g_amp = 5
 double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
-double precision, parameter :: g_v=-0.6
-double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
+! double precision, parameter :: g_v=-0.6
+! double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
 !-----------------------------------------------------!
 
-g_amp=amp
+! g_amp=amp
+g_v=-vel
+g_gamma = 1/sqrt(1-g_v**2)
 
     do j=lx,rx
         

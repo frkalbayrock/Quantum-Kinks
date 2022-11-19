@@ -14,10 +14,10 @@ logical :: secondLeap
 double precision :: totalE
 
 !Changing Gaussians Parameters; g_amp loop variables and dir identifiers
-double precision :: amp 
-integer :: iamp
-character(20) ::dirAmp
-character(20) :: ampFolder
+double precision :: vel 
+integer :: ivel
+character(20) ::dirVel
+character(20) :: velFolder
 integer :: kink_flag=0      !! Raise the flag the first time we encounter a zero.
 
 !CPU timer start
@@ -28,15 +28,15 @@ call execute_command_line('mkdir -p dataAll')
 call chdir('dataAll')
 
 !----------Search for kinks with changing amplitude------------!
-do iamp=100,101
+do ivel=2,2
 
     !Set the amplitude of Psi Gaussians
-    amp =  0.1d0*dble(iamp)
+    vel =  0.05d0*dble(ivel)
     !Create the directories for specific amplitude entries
-    write(dirAmp,'(F4.1)')amp
-    ampFolder='amp='//trim(dirAmp)
-    call execute_command_line('mkdir -p '//ampFolder)
-    call chdir(ampFolder)
+    write(dirVel,'(F4.2)')vel
+    velFolder='vel='//trim(dirVel)
+    call execute_command_line('mkdir -p '//velFolder)
+    call chdir(velFolder)
     call execute_command_line('mkdir -p data')
     call execute_command_line('mkdir -p data/energies')
 
@@ -62,16 +62,17 @@ do iamp=100,101
     write(4,*) time_steps       !Number of time steps
     write(4,*) dt               !Time spacing
     !--Print Info on Terminal--!
-    print*,"Number of lattice points:",N
-    print*,"Size of lattice:",L
-    print*,"Lattice Spacing dx:",dx
-    print*,"Time Spacing dt:",dt
-    print*,"Number of time steps:",time_steps
-    print*,"Gaussian Amplitude:",amp        !!Changing parameter
+    ! print*,"Number of lattice points:",N
+    ! print*,"Size of lattice:",L
+    ! print*,"Lattice Spacing dx:",dx
+    ! print*,"Time Spacing dt:",dt
+    ! print*,"Number of time steps:",time_steps
+    ! ! print*,"Gaussian Amplitude:" , amp        !!Changing parameter
+    ! print*,"Gaussian Velocity:"  , vel         !!Changing parameter
 
 
     !~~~INITIAL VALUES~~~!  
-    call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,amp)
+    call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,vel)
 
     !Initial total energy of the system
     call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
@@ -130,9 +131,9 @@ do iamp=100,101
 
     !! If kink_flag is raised then show the amplitude and stop the program.
     if (kink_flag.eq.1)then
-        print*,"Found a possible kink for amplitude: ",amp
+        print*,"Found a possible kink for velocity: ",vel
         open(file='kinkFound.dat',unit=900)
-        write(900,*)"Found a possible kink for amplitude: ",amp
+        write(900,*)"Found a possible kink for velocity: ",vel
         close(900)
         kink_flag=0
     endif
