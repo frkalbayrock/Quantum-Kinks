@@ -53,13 +53,15 @@ subroutine find_zeros(f,counter,kink_flag)
         endif
     
         flag=0
+
+        !--Check for kinks by looking if phi drops below -0.7*eta
+        if(f(j,1).lt.-0.70*eta) then
+            kink_flag=1
+        endif
+
     enddo
     
     ! print*,'Number of Zeros:',counter
-
-    if(counter.gt.0) then
-        kink_flag=1    
-    endif
 
     close(unit=0)
     
