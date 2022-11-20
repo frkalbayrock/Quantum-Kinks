@@ -20,7 +20,7 @@ double precision , intent(in) :: vel
 double precision ::  g_v
 double precision :: g_gamma
 
-double precision, parameter :: g_amp = 5
+double precision, parameter :: g_amp = 10
 double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 ! double precision, parameter :: g_v=-0.6

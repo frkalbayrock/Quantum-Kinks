@@ -62,13 +62,13 @@ do ivel=2,2
     write(4,*) time_steps       !Number of time steps
     write(4,*) dt               !Time spacing
     !--Print Info on Terminal--!
-    ! print*,"Number of lattice points:",N
-    ! print*,"Size of lattice:",L
-    ! print*,"Lattice Spacing dx:",dx
-    ! print*,"Time Spacing dt:",dt
-    ! print*,"Number of time steps:",time_steps
-    ! ! print*,"Gaussian Amplitude:" , amp        !!Changing parameter
-    ! print*,"Gaussian Velocity:"  , vel         !!Changing parameter
+    print*,"Number of lattice points:",N
+    print*,"Size of lattice:",L
+    print*,"Lattice Spacing dx:",dx
+    print*,"Time Spacing dt:",dt
+    print*,"Number of time steps:",time_steps
+    ! print*,"Gaussian Amplitude:" , amp        !!Changing parameter
+    print*,"Gaussian Velocity:"  , vel         !!Changing parameter
 
 
     !~~~INITIAL VALUES~~~!  
