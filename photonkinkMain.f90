@@ -27,12 +27,12 @@ call system_clock(count=t1)
 call execute_command_line('mkdir -p dataAll')
 call chdir('dataAll')
 
-!----------Search for kinks with changing amplitude------------!
+!----------Search for kinks with changing velocity------------!
 do ivel=2,2
 
-    !Set the amplitude of Psi Gaussians
+    !Set the velocity of Psi Gaussians
     vel =  0.05d0*dble(ivel)
-    !Create the directories for specific amplitude entries
+    !Create the directories for specific velocity entries
     write(dirVel,'(F4.2)')vel
     velFolder='vel='//trim(dirVel)
     call execute_command_line('mkdir -p '//velFolder)
@@ -129,7 +129,7 @@ do ivel=2,2
     close(unit=20)
     close(unit=21)
 
-    !! If kink_flag is raised then show the amplitude and stop the program.
+    !! If kink_flag is raised then show the velocity and stop the program.
     if (kink_flag.eq.1)then
         print*,"Found a possible kink for velocity: ",vel
         open(file='kinkFound.dat',unit=900)
