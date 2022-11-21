@@ -137,12 +137,6 @@ do j=lx,rx
     ! pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
     ! EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
-    ! intEPSI=0
-    ! do k=lx,rx
-    !     intEpsi = intEpsi + (beta/2.*psi(j,0)**2.)&
-    !                         *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )/dx*2  
-    ! enddo
-    ! intEpsi = intEpsi - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)/dx**2
     ! totalEpsi = totalEpsi + dx*(EDpsi + intEpsi)
     ! totalKEpsi = totalKEpsi + dx*(kEpsi)
     ! totalPEpsi = totalPEpsi + dx*(pEpsi)
