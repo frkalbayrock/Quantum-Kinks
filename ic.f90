@@ -14,7 +14,7 @@ integer :: j, k
 double precision :: x
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision, parameter :: g_amp = 9.4
+double precision, parameter :: g_amp = 5.0
 double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 double precision, parameter :: g_v=-0.6

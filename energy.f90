@@ -17,6 +17,7 @@ double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi, 
 ! double precision :: totalPEphi, totalKEphi,totalGEphi
 ! double precision :: totalPEpsi, totalKEpsi,totalGEpsi
 double precision :: EDphi, EDpsi
+double precision :: kETpsi, pETpsi, gETpsi !!
 
 !Total respective energies
 open(file='data/energies/energyPHI.dat',unit=1901)
@@ -137,13 +138,16 @@ do j=lx,rx
     pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
     EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
-    intEPSI=0
-    do k=lx,rx
-        intEpsi = intEpsi + (beta/2.*psi(j,0)**2.)&
-                            *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )/dx*2  
-    enddo
-    intEpsi = intEpsi - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)/dx**2
-    totalEpsi = totalEpsi + dx*(EDpsi + intEpsi)
+    kETpsi = kETpsi + dx*kEpsi !!
+    pETpsi = pETpsi + dx*pEpsi !!
+    gETpsi = gETpsi + dx*gEpsi !!
+    ! intEPSI=0
+    ! do k=lx,rx
+    !     intEpsi = intEpsi + (beta/2.*psi(j,0)**2.)&
+    !                         *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )/dx*2  
+    ! enddo
+    ! intEpsi = intEpsi - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)/dx**2
+    totalEpsi = totalEpsi + dx*(EDpsi) !+ intEpsi)
     ! totalKEpsi = totalKEpsi + dx*(kEpsi)
     ! totalPEpsi = totalPEpsi + dx*(pEpsi)
     ! totalGEpsi = totalGEpsi + dx*(gEpsi)
@@ -174,6 +178,10 @@ enddo
 ! write(1909,*)totalZE
 write(1954,*)"Total Psi Energy: ",totalEpsi
 write(1954,*)"Kink Energy",2.*sqrt(2.)/3.*(mphi**3)/lambda
+print*,"TOTAL=",totalEpsi
+print*,"Kinetic=",kETpsi
+print*,"Potential=",pETpsi
+print*,"Gradient=",gETpsi
 ! !Closing energy density recorders so there is no data unnecessary data accumulation)
 ! close(1951)
 ! close(1952)
