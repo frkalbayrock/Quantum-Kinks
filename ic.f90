@@ -14,7 +14,7 @@ integer :: j, k
 double precision :: x
 
 !----Parameters for the field psi (Gaussian pluck)---!
-double precision, parameter :: g_amp = 5.0
+double precision, parameter :: g_amp = 9.4
 double precision, parameter :: x0 = 15
 double precision, parameter :: g_k=0.1
 double precision, parameter :: g_v=-0.6
@@ -27,7 +27,8 @@ double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
         
         x = dble(j)*dx
         !~~initial condition for PHI~~!
-        phi(j,0)    = eta !+ 0.15d0!- 0.42264d0
+        phi(j,0)    = eta !+ eta*tanh(sqrt(lambda/2.)*eta*(x-x0)) &
+                    !- eta*tanh(sqrt(lambda/2.)*eta*(x+x0)) !eta !+ 0.15d0!- 0.42264d0
         dphidt(j,0) = 0.0     !!not sure about this
 
 

@@ -13,11 +13,11 @@ double precision :: classicalEF , quantumEZ, sumE, totalE
 double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization  
 
 ! !!Turn on only when necessary
-double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi, totalZE, intEpsi
-! double precision :: totalPEphi, totalKEphi,totalGEphi
-! double precision :: totalPEpsi, totalKEpsi,totalGEpsi
-double precision :: EDphi, EDpsi
-double precision :: kETpsi, pETpsi, gETpsi !!
+double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalZE
+double precision :: totalPEphi, totalKEphi,totalGEphi
+double precision :: totalPEpsi, totalKEpsi,totalGEpsi
+double precision :: totalEphi,totalEpsi, EDphi, EDpsi
+! double precision :: kETpsi, pETpsi, gETpsi !!
 
 !Total respective energies
 open(file='data/energies/energyPHI.dat',unit=1901)
@@ -54,13 +54,13 @@ open(file='data/energies/totalEpsi.dat',unit=1954)
     totalE = 0.
     ! !!Turn on only when necessary
     ! !Separate energy/energy-densities for individual fields
-    ! EDphi=0.
-    ! EDpsi=0.
+    EDphi=0.
+    EDpsi=0.
     ! totalZE=0.
-    ! totalEphi=0.
-    ! totalPEphi=0.
-    ! totalKEphi=0.
-    ! totalGEphi=0.
+    totalEphi=0.
+    totalPEphi=0.
+    totalKEphi=0.
+    totalGEphi=0.
     totalEpsi=0.
     ! totalKEpsi=0.
     ! totalPEpsi=0.
@@ -120,15 +120,15 @@ do j=lx,rx
 
     ! !!Turn on only when necessary!!
     ! !PHI
-    ! kEphi = ((dphidt(j,0))**2.)/2
-    ! gEphi = ((dphidx(j,0))**2.)/2
-    ! pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
+    kEphi = ((dphidt(j,0))**2.)/2
+    gEphi = ((dphidx(j,0))**2.)/2
+    pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
 
-    ! EDphi = kephi + gEphi + pEphi !phi energy density
-    ! totalEphi = totalEphi +  dx*(EDphi) !phi enegy
-    ! totalPEphi = totalPEphi + dx*(pEphi)
-    ! totalKEphi = totalKEphi + dx*(kEphi)
-    ! totalGEphi = totalGEphi + dx*(gEphi)
+    EDphi = kephi + gEphi + pEphi !phi energy density
+    totalEphi = totalEphi +  dx*(EDphi) !phi enegy
+    totalPEphi = totalPEphi + dx*(pEphi)
+    totalKEphi = totalKEphi + dx*(kEphi)
+    totalGEphi = totalGEphi + dx*(gEphi)
     !  !Write phi energy density 
     ! write(1951,*)EDphi
 
@@ -138,16 +138,10 @@ do j=lx,rx
     pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
     EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
-    kETpsi = kETpsi + dx*kEpsi !!
-    pETpsi = pETpsi + dx*pEpsi !!
-    gETpsi = gETpsi + dx*gEpsi !!
-    ! intEPSI=0
-    ! do k=lx,rx
-    !     intEpsi = intEpsi + (beta/2.*psi(j,0)**2.)&
-    !                         *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )/dx*2  
-    ! enddo
-    ! intEpsi = intEpsi - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)/dx**2
-    totalEpsi = totalEpsi + dx*(EDpsi) !+ intEpsi)
+    totalEpsi = totalEpsi + dx*(EDpsi)
+    ! kETpsi = kETpsi + dx*kEpsi !!
+    ! pETpsi = pETpsi + dx*pEpsi !!
+    ! gETpsi = gETpsi + dx*gEpsi !!
     ! totalKEpsi = totalKEpsi + dx*(kEpsi)
     ! totalPEpsi = totalPEpsi + dx*(pEpsi)
     ! totalGEpsi = totalGEpsi + dx*(gEpsi)
@@ -167,21 +161,21 @@ enddo
 
 
 ! !! Turn on only when necessary
-! write(1901,*)totalEphi
-! write(1902,*)totalEpsi
-! write(1903,*)totalPEphi
-! write(1904,*)totalKEphi
-! write(1905,*)totalGEphi
+write(1901,*)totalEphi
+write(1902,*)totalEpsi
+write(1903,*)totalPEphi
+write(1904,*)totalKEphi
+write(1905,*)totalGEphi
 ! write(1906,*)totalPEpsi
 ! write(1907,*)totalKEpsi
 ! write(1908,*)totalGEpsi
 ! write(1909,*)totalZE
 write(1954,*)"Total Psi Energy: ",totalEpsi
-write(1954,*)"Kink Energy",2.*sqrt(2.)/3.*(mphi**3)/lambda
-print*,"TOTAL=",totalEpsi
-print*,"Kinetic=",kETpsi
-print*,"Potential=",pETpsi
-print*,"Gradient=",gETpsi
+write(1954,*)"Kink Energy",2.*sqrt(2.)/3.*(mphi**3)/lambda*2.
+! print*,"TOTAL=",totalEpsi
+! print*,"Kinetic=",kETpsi
+! print*,"Potential=",pETpsi
+! print*,"Gradient=",gETpsi
 ! !Closing energy density recorders so there is no data unnecessary data accumulation)
 ! close(1951)
 ! close(1952)
