@@ -38,3 +38,4 @@ dataAll/
 .vscode/
 Plots and movies/
 testing.m
+.DS_Store

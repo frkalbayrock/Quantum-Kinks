@@ -1,10 +1,11 @@
 # Put compiler command in FC
 
-FC=gfortran
-
+# FC=gfortran
+  FC=mpifort
 # Put compile time options in FFLAGS
 
-FLAGS = -O3 -Wall -g
+# FLAGS = -O3 -Wall -g
+  FLAGS = -Ofast  #-real-size 64
 
 OBJ = \
 derivative.o \
