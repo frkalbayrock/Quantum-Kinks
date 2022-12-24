@@ -29,7 +29,7 @@ integer :: kink_flag=0        !! Raise the flag the first time we encounter a ze
     
     !MPI EXCLUSIVES
     integer, parameter :: ndims = 2                       ! Topological dimension of the domain
-    integer, parameter, dimension(2) :: dims = (/2, 2/)   ! Amount of cores(processes) in each dimension
+    integer, parameter, dimension(2) :: dims = (/29, 2/)   ! Amount of cores(processes) in each dimension
     integer, parameter :: reduce_rank = 0                 !<=== for mpi_reduce and to determine a main rank
     integer ierr, nprocs, myrank
     integer cartesian_comm
@@ -39,15 +39,15 @@ integer :: kink_flag=0        !! Raise the flag the first time we encounter a ze
     integer :: istatus(MPI_STATUS_SIZE)                       !<--- needed for send/recv calls
     
     !DOMAIN DECOMPOSITION
-    double precision, parameter :: dx_Amp=0.5, dy_Vel=0.1   ! Lattice spacing for domain 
-    double precision, parameter :: amp_min = 5, vel_min = 0.1          ! Global Min of Amplitude(x) and Velocity(y) of the domain
-    double precision, parameter :: amp_max = 6.5, vel_max = 0.4        ! Global Max of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: dx_Amp=0.5, dy_Vel=0.05           ! Lattice spacing for domain (parameter space)
+    double precision, parameter :: amp_min = 1.0, vel_min = 0.1     ! Global Min of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_max = 15.0, vel_max = 0.55     ! Global Max of Amplitude(x) and Velocity(y) of the domain
     integer, parameter :: nx=(amp_max-amp_min)/dx_Amp+1       ! Number of cells in x-direction in parameter space
     integer, parameter :: ny=(vel_max-vel_min)/dy_Vel+1       ! Number of cells in y-direction in parameter space              
-    double precision x_corner, y_corner                     ! Coordinates of local left bottom corner of the block
+    double precision x_corner, y_corner                       ! Coordinates of local left bottom corner of the block
     double precision , dimension(nx/dims(1), ny/dims(2)) :: x_Amp, y_Vel  ! Cartesian coordinates of cells 
-                                                            ! Size in each dimension is the number of cells 
-                                                            ! for each process
+                                                                          ! Size in each dimension is the number of cells 
+                                                                          ! for each process
     
     
     !~~~~=== Setting and Initializing MPI ===~~~~!
@@ -90,7 +90,7 @@ integer :: kink_flag=0        !! Raise the flag the first time we encounter a ze
         enddo
 
 !============================================================================!
-!~~~~============================= MAIN Part =============================~~~~!
+!~~~~============================ MAIN Part =============================~~~~!
 !============================================================================!
 
     if(myrank==reduce_rank) then    !Do it only for 1 process
