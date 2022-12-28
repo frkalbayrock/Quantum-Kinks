@@ -137,96 +137,96 @@ do ivel=1,ny/dims(2)
         call execute_command_line('mkdir -p data/energies')
 
 
-        ! !============================================================================!
-        ! !~~~~========================== The main part ===========================~~~~!
-        ! !============================================================================!
+        !============================================================================!
+        !~~~~========================== The main part ===========================~~~~!
+        !============================================================================!
 
-        ! !OPEN FILES
-        ! open(file = 'data/phi.dat', unit = 1)
-        ! open(file = 'data/psi.dat', unit = 2)
-        ! open(file = 'data/energy.dat', unit = 3)
-        ! open(file = 'data/info.dat',unit = 4)
-        ! open(file = 'data/initial configuration_phi.dat', unit = 20)
-        ! open(file = 'data/initial configuration_psi.dat', unit = 21)
+        !OPEN FILES
+        open(file = 'data/phi.dat', unit = 1)
+        open(file = 'data/psi.dat', unit = 2)
+        open(file = 'data/energy.dat', unit = 3)
+        open(file = 'data/info.dat',unit = 4)
+        open(file = 'data/initial configuration_phi.dat', unit = 20)
+        open(file = 'data/initial configuration_psi.dat', unit = 21)
 
-        ! !--Write Info For Graphs--!
-        ! write(4,*) lx               !left hand of the discrete space
-        ! write(4,*) rx               !right hand of the discrete space
-        ! write(4,*) dx               !lattice spacing
-        ! write(4,*) time_steps       !Number of time steps
-        ! write(4,*) dt               !Time spacing
-        ! !--Print Info on Terminal for Changing Parameters--!
-        ! print*,'--------------------------------'
-        ! print*,"Gaussian Amplitude:" , amp        !!Changing parameter
-        ! print*,"Gaussian Velocity:"  , vel        !!Changing parameter
-
-
-        ! !~~~INITIAL VALUES~~~!  
-        ! call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,vel,amp)
-
-        ! !Initial total energy of the system
-        ! call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
-        ! write(3,*)totalE
-        ! print*,"Total Initial Energy: ",totalE
-
-        ! !~~~~~~~~~~~~~~~~~~~~~~TIME EVOLUTION~~~~~~~~~~~~~~~~~~~~~!
-        ! do t=1,time_steps
-
-        !     !---Leapfrog - Position Verlet Scheme---!
-
-        !     !~~~~~~~First Iteration~~~~~~~!
-        !     call fieldHalfStepEuler(0,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
-        !     !~~~~~~~Second Iteration~~~~~~~!
-        !     call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
-        !     !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
-        !     call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+        !--Write Info For Graphs--!
+        write(4,*) lx               !left hand of the discrete space
+        write(4,*) rx               !right hand of the discrete space
+        write(4,*) dx               !lattice spacing
+        write(4,*) time_steps       !Number of time steps
+        write(4,*) dt               !Time spacing
+        !--Print Info on Terminal for Changing Parameters--!
+        print*,'--------------------------------'
+        print*,"Gaussian Amplitude:" , amp        !!Changing parameter
+        print*,"Gaussian Velocity:"  , vel        !!Changing parameter
 
 
-        !     !~~update for the next time step~~!
-        !     do j=lx,rx
+        !~~~INITIAL VALUES~~~!  
+        call initialConditions(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,vel,amp)
+
+        !Initial total energy of the system
+        call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+        write(3,*)totalE
+        print*,"Total Initial Energy: ",totalE
+
+        !~~~~~~~~~~~~~~~~~~~~~~TIME EVOLUTION~~~~~~~~~~~~~~~~~~~~~!
+        do t=1,time_steps
+
+            !---Leapfrog - Position Verlet Scheme---!
+
+            !~~~~~~~First Iteration~~~~~~~!
+            call fieldHalfStepEuler(0,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+            !~~~~~~~Second Iteration~~~~~~~!
+            call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
+            !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
+            call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+
+
+            !~~update for the next time step~~!
+            do j=lx,rx
                 
-        !         psi(j,0) = psi(j,1)
-        !         phi(j,0) = phi(j,1)
-        !         dpsidt(j,0) = dpsidt(j,1)
-        !         dphidt(j,0) = dphidt(j,1)
-        !         do k=lx,rx
-        !             z(1,j,k,0) = z(1,j,k,1)
-        !             z(2,j,k,0) = z(2,j,k,1)
-        !             dzdt(1,j,k,0) = dzdt(1,j,k,1)
-        !             dzdt(2,j,k,0) = dzdt(2,j,k,1)
-        !         enddo
+                psi(j,0) = psi(j,1)
+                phi(j,0) = phi(j,1)
+                dpsidt(j,0) = dpsidt(j,1)
+                dphidt(j,0) = dphidt(j,1)
+                do k=lx,rx
+                    z(1,j,k,0) = z(1,j,k,1)
+                    z(2,j,k,0) = z(2,j,k,1)
+                    dzdt(1,j,k,0) = dzdt(1,j,k,1)
+                    dzdt(2,j,k,0) = dzdt(2,j,k,1)
+                enddo
 
-        !         write(1,*) phi(j,1)
-        !         write(2,*) psi(j,1)
+                write(1,*) phi(j,1)
+                write(2,*) psi(j,1)
 
 
-        !     enddo
+            enddo
 
-        !     !~~~ Energy Calculation ~~~!
-        !     call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
-        !     write(3,*)totalE
+            !~~~ Energy Calculation ~~~!
+            call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+            write(3,*)totalE
 
-        !     !---Testing finding zeros---!
-        !     call find_zeros(phi,zero_counter,kink_flag)
+            !---Testing finding zeros---!
+            call find_zeros(phi,zero_counter,kink_flag)
 
-        ! enddo 
+        enddo 
 
-        ! !Closing data files
-        ! close(unit=1)
-        ! close(unit=2)
-        ! close(unit=3)
-        ! close(unit=4)
-        ! close(unit=20)
-        ! close(unit=21)
+        !Closing data files
+        close(unit=1)
+        close(unit=2)
+        close(unit=3)
+        close(unit=4)
+        close(unit=20)
+        close(unit=21)
 
-        ! !! If kink_flag is raised then show the velocity and amplitude and stop the program.
-        ! if (kink_flag.eq.1)then
-        !     print*,"Found a possible kink for velocity: ",vel
-        !     open(file='kinkFound.dat',unit=900)
-        !     write(900,*)"Found a possible kink for velocity: ",vel
-        !     close(900)
-        !     kink_flag=0
-        ! endif
+        !! If kink_flag is raised then show the velocity and amplitude and stop the program.
+        if (kink_flag.eq.1)then
+            print*,"Found a possible kink for velocity: ",vel
+            open(file='kinkFound.dat',unit=900)
+            write(900,*)"Found a possible kink for velocity: ",vel
+            close(900)
+            kink_flag=0
+        endif
 
         !Go back to main data directory
         call chdir('..')
