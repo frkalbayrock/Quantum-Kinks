@@ -6,14 +6,13 @@ fileamp = fopen("data/initial configuration_psi.dat", "r");
 coordX(1)=0;
 coordY(1)=0;
 %Get info about left-right ends of discrete space,dx and time steps
-infofile = fopen("data/info.dat", "r");
-for i=1:4
-    a(i) = fscanf(infofile, '%f',1);
-end
+a = plotF_info();
 lx_unitless=a(1);
 rx_unitless=a(2);
 dx=a(3);
 time_steps  = a(4);
+dt=a(5);
+nsnaps=a(6);
 
 %Number of space points 
 %(add +1 depending on pbc and definition of lx rx in fortran)
@@ -28,9 +27,6 @@ rx=dx*rx_unitless;
 for n=0:size-1
  coordX(n+1) = lx + n*dx;
 end
-
-
-
 
 %---Get data
 coordY = fscanf(fileamp,'%f', size);

@@ -149,12 +149,20 @@ do ivel=1,ny/dims(2)
         open(file = 'data/initial configuration_phi.dat', unit = 20)
         open(file = 'data/initial configuration_psi.dat', unit = 21)
 
+        !--Snapshotting criteria--!
+        if (int(time_steps/nsnaps)==0) then !interval; record once out of how many time steps
+            interval=1                      !if nsnaps>time_steps==>int(time_steps/nsnaps)=0
+        else                                !this makes sure to avoid problem with mod function later
+            interval=int(time_steps/nsnaps) 
+        endif
+
         !--Write Info For Graphs--!
         write(4,*) lx               !left hand of the discrete space
         write(4,*) rx               !right hand of the discrete space
         write(4,*) dx               !lattice spacing
         write(4,*) time_steps       !Number of time steps
         write(4,*) dt               !Time spacing
+        write(4,*) nsnaps
         !--Print Info on Terminal for Changing Parameters--!
         print*,'--------------------------------'
         print*,"Gaussian Amplitude:" , amp        !!Changing parameter
@@ -196,15 +204,21 @@ do ivel=1,ny/dims(2)
                     dzdt(2,j,k,0) = dzdt(2,j,k,1)
                 enddo
 
-                write(1,*) phi(j,1)
-                write(2,*) psi(j,1)
+                !Take a snapshot of field values
+                if(mod(t,interval)==0) then
+                    write(1,*) phi(j,1)
+                    write(2,*) psi(j,1)
+                    
+                endif    
 
 
             enddo
 
-            !~~~ Energy Calculation ~~~!
-            call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
-            write(3,*)totalE
+            !~~~ Energy Calculation (snapshot) ~~~!
+            if(mod(t,interval)==0) then
+                call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+                write(3,*)totalE
+            endif
 
             !---Testing finding zeros---!
             call find_zeros(phi,zero_counter,kink_flag)
