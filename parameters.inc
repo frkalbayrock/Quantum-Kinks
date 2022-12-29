@@ -4,7 +4,7 @@ double precision , parameter :: dt = dx/50.0d0
 double precision , parameter :: r = (dt)/(dx**2)
 integer , parameter :: N = 250
 integer , parameter :: lx = -N/2+1 , rx=N/2
-integer , parameter :: time_steps = 20!<---- number of time steps.
+integer , parameter :: time_steps = 25000!<---- number of time steps.
 !---Couplings
 double precision ,parameter :: lambda = 1.0, eta = 1.0
 double precision ,parameter :: alpha = 0.50d0
@@ -16,3 +16,9 @@ double precision, parameter :: mrho = 1.0
 !---Mischellenous
 double precision, parameter :: L = dx*N
 double precision , parameter :: Pi = 4.*atan(1.,1.)
+!--Data Recorder
+integer, parameter :: nsnaps = 1250     !Number of snapshots
+integer :: interval                     !interval = int(time_steps/nsnaps)
+                                        !Kac tanede bir kayit alacagimizi belirliyor
+                                        !We don't calculate here because it may not be an integer
+                                        !Also nsnaps might be bigger than time_steps which is a problem

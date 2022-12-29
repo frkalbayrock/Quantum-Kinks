@@ -5,14 +5,13 @@ fileamp = fopen("Z_field.dat", "r");
 coordX(1)=0;
 coordY(1)=0;
 %Get info about left-right ends of discrete space,dx and time steps
-infofile = fopen("data/info.dat", "r");
-for i=1:4
-    a(i) = fscanf(infofile, '%f',1);
-end
+a = plotF_info();
 lx_unitless=a(1);
 rx_unitless=a(2);
 dx=a(3);
 time_steps  = a(4);
+dt=a(5);
+nsnaps=a(6);
 
 %Number of space points 
 %(add +1 depending on pbc and definition of lx rx in fortran)
@@ -28,11 +27,14 @@ for n=0:size-1
  coordX(n+1) = lx + n*dx;
 end
 
-for m=1:time_steps
+%---How fast to go through data
+modfactor=1;
+
+for m=1:nsnaps
     coordY = fscanf(fileamp,'%f', size);
    
     
-    if mod(m,20)==0
+    if mod(m,modfactor)==0
         plot(coordX,coordY);
         title('Field Configuration of \phi(x) Time Evolution') 
         xlabel('x')
