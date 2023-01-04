@@ -208,7 +208,6 @@ do ivel=1,ny/dims(2)
                 if(mod(t,interval)==0) then
                     write(1,*) phi(j,1)
                     write(2,*) psi(j,1)
-                    
                 endif    
 
 
@@ -233,7 +232,7 @@ do ivel=1,ny/dims(2)
         close(unit=20)
         close(unit=21)
 
-        !! If kink_flag is raised then show the velocity and amplitude and stop the program.
+        !! If kink_flag is raised then show the velocity and amplitude.
         if (kink_flag.eq.1)then
             print*,"Found a possible kink for velocity: ",vel
             open(file='kinkFound.dat',unit=900)
