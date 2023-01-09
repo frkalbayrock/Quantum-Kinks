@@ -19,7 +19,11 @@ double precision :: vel, amp
 integer :: ivel, iamp
 character(20) ::dirVel , dirAmp
 character(20) :: velFolder, ampFolder
-integer :: kink_flag=0        !! Raise the flag the first time we encounter a zero.
+!Kink spotter parameters
+integer :: kink_flag=0, kink_flag2=0        !! Raise the flag the first time we encounter a zero.
+double precision :: threshold = threshold_initial
+double precision :: xjTemp = xjTrigger_initial
+double precision :: fMin = fMin_initial
 
 
 
@@ -29,7 +33,7 @@ integer :: kink_flag=0        !! Raise the flag the first time we encounter a ze
     
     !MPI EXCLUSIVES
     integer, parameter :: ndims = 2                       ! Topological dimension of the domain
-    integer, parameter, dimension(2) :: dims = (/29, 2/)   ! Amount of cores(processes) in each dimension
+    integer, parameter, dimension(2) :: dims = (/1, 1/)   ! Amount of cores(processes) in each dimension
     integer, parameter :: reduce_rank = 0                 !<=== for mpi_reduce and to determine a main rank
     integer ierr, nprocs, myrank
     integer cartesian_comm
@@ -39,9 +43,9 @@ integer :: kink_flag=0        !! Raise the flag the first time we encounter a ze
     integer :: istatus(MPI_STATUS_SIZE)                       !<--- needed for send/recv calls
     
     !DOMAIN DECOMPOSITION
-    double precision, parameter :: dx_Amp=0.5, dy_Vel=0.05           ! Lattice spacing for domain (parameter space)
-    double precision, parameter :: amp_min = 1.0, vel_min = 0.1     ! Global Min of Amplitude(x) and Velocity(y) of the domain
-    double precision, parameter :: amp_max = 15.0, vel_max = 0.55     ! Global Max of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: dx_Amp=0.5d0, dy_Vel=0.05d0           ! Lattice spacing for domain (parameter space)
+    double precision, parameter :: amp_min = 11.5d0, vel_min = 0.4d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_max = 11.5d0, vel_max = 0.4d0      ! Global Max of Amplitude(x) and Velocity(y) of the domain
     integer, parameter :: nx=(amp_max-amp_min)/dx_Amp+1       ! Number of cells in x-direction in parameter space
     integer, parameter :: ny=(vel_max-vel_min)/dy_Vel+1       ! Number of cells in y-direction in parameter space              
     double precision x_corner, y_corner                       ! Coordinates of local left bottom corner of the block
@@ -78,14 +82,14 @@ integer :: kink_flag=0        !! Raise the flag the first time we encounter a ze
 
     !--Define the physical cell coordinates in process myrank (current block)
         !Define the corner using myrank cartesian coords.
-        x_corner = (amp_min - dx_Amp/2) + dble(nx/dims(1)*coords(1))*dx_Amp
-        y_corner = (vel_min - dy_Vel/2) + dble(ny/dims(2)*coords(2))*dy_Vel
+        x_corner = (amp_min - dx_Amp/2.) + dble(nx/dims(1)*coords(1))*dx_Amp
+        y_corner = (vel_min - dy_Vel/2.) + dble(ny/dims(2)*coords(2))*dy_Vel
 
         !Then derive the rest of the cell coordinates
         do i=1,nx/dims(1)
             do j=1,ny/dims(2)
-                x_Amp(i,j) = (dx_Amp/2+x_corner) + (i-1)*dx_Amp     !x-coord. of the cell (i,j)
-                y_Vel(i,j) = (dy_Vel/2+y_corner) + (j-1)*dy_Vel     !y-coord. of the cell (i,j)
+                x_Amp(i,j) = (dx_Amp/2.+x_corner) + (i-1)*dx_Amp     !x-coord. of the cell (i,j)
+                y_Vel(i,j) = (dy_Vel/2.+y_corner) + (j-1)*dy_Vel     !y-coord. of the cell (i,j)
             enddo
         enddo
 
@@ -138,7 +142,7 @@ do ivel=1,ny/dims(2)
 
 
         !============================================================================!
-        !~~~~========================== The main part ===========================~~~~!
+        !~~~~========================== Calculation part ===========================~~~~!
         !============================================================================!
 
         !OPEN FILES
@@ -217,10 +221,17 @@ do ivel=1,ny/dims(2)
             if(mod(t,interval)==0) then
                 call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
                 write(3,*)totalE
+
+
+                !---Testing finding zeros---!
+                ! call find_zeros(phi,zero_counter,kink_flag)
+                call kinkSpotter(phi,kink_flag,kink_flag2,xjTemp,fMin,threshold,t) !!TESTING!!
+                call kinkSpotter2(phi,kink_flag2)
+                
+
             endif
 
-            !---Testing finding zeros---!
-            call find_zeros(phi,zero_counter,kink_flag)
+
 
         enddo 
 
@@ -234,11 +245,19 @@ do ivel=1,ny/dims(2)
 
         !! If kink_flag is raised then show the velocity and amplitude.
         if (kink_flag.eq.1)then
-            print*,"Found a possible kink for velocity: ",vel
+            print*,"Found a possible kink for velocity: ",vel," amplitude: ",amp
             open(file='kinkFound.dat',unit=900)
-            write(900,*)"Found a possible kink for velocity: ",vel
+            write(900,*)"Found a possible kink at time: ",t
             close(900)
             kink_flag=0
+        endif
+        !!TESTING!!
+        if (kink_flag2.eq.1)then
+            ! print*,"Found a possible kink for velocity: ",vel
+            open(file='kinkFound2.dat',unit=901)
+            write(901,*)"Found a possible kink for velocity: ",vel
+            close(901)
+            kink_flag2=0
         endif
 
         !Go back to main data directory

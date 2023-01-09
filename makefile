@@ -20,6 +20,8 @@ fieldFlux.o \
 energy.o \
 pbc.o \
 zeros.o \
+kinkSpotter.o\
+kinkSpotter2.o\
 photonkinkMain.o \
 
 

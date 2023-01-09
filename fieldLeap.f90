@@ -27,8 +27,7 @@ double precision , dimension(2,lx:rx,lx:rx) :: zflux
 double precision , dimension(lx:rx) :: meanphiSqINF
 integer :: j,k
 logical :: secondLeap
-!!TESTING!
-double precision :: meanphiSq 
+ 
 
 
 do j=lx,rx
