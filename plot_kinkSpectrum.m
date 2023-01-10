@@ -57,3 +57,10 @@ ylabel('Velocity')
 grid on;
 pbaspect([1 1 1]);
 pause(0.0001)
+
+%---Save the plot
+mkdir 'Plots and movies/'
+folderName='Plots and movies/';
+graphName='kinkSpectrum.png';
+fileName=append(folderName,graphName);
+exportgraphics(gcf,fileName,'Resolution',100)
