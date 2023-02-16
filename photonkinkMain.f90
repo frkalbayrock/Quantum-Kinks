@@ -24,6 +24,8 @@ integer :: kink_flag=0, kink_flag2=0        !! Raise the flag the first time we 
 double precision :: threshold = threshold_initial
 double precision :: xjTemp = xjTrigger_initial
 double precision :: fMin = fMin_initial
+double precision , allocatable , dimension(:) :: zeros
+double precision , allocatable , dimension(:,0:1) :: zeroArray 
 
 
 
@@ -33,7 +35,7 @@ double precision :: fMin = fMin_initial
     
     !MPI EXCLUSIVES
     integer, parameter :: ndims = 2                       ! Topological dimension of the domain
-    integer, parameter, dimension(2) :: dims = (/1, 1/)   ! Amount of cores(processes) in each dimension
+    integer, parameter, dimension(2) :: dims = (/1, 4/)   ! Amount of cores(processes) in each dimension
     integer, parameter :: reduce_rank = 0                 !<=== for mpi_reduce and to determine a main rank
     integer ierr, nprocs, myrank
     integer cartesian_comm
@@ -44,10 +46,10 @@ double precision :: fMin = fMin_initial
     
     !DOMAIN DECOMPOSITION
     double precision, parameter :: dx_Amp=0.5d0, dy_Vel=0.05d0           ! Lattice spacing for domain (parameter space)
-    double precision, parameter :: amp_min = 11.5d0, vel_min = 0.4d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
-    double precision, parameter :: amp_max = 11.5d0, vel_max = 0.4d0      ! Global Max of Amplitude(x) and Velocity(y) of the domain
-    integer, parameter :: nx=(amp_max-amp_min)/dx_Amp+1       ! Number of cells in x-direction in parameter space
-    integer, parameter :: ny=(vel_max-vel_min)/dy_Vel+1       ! Number of cells in y-direction in parameter space              
+    double precision, parameter :: amp_min = 1.0d0, vel_min = 0.6d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_max = 1.0d0, vel_max = 0.95d0    ! Global Max of Amplitude(x) and Velocity(y) of the domain
+    integer, parameter :: nx=nint((amp_max-amp_min)/dx_Amp+1)       ! Number of cells in x-direction in parameter space
+    integer, parameter :: ny=nint((vel_max-vel_min)/dy_Vel+1)       ! Number of cells in y-direction in parameter space              
     double precision x_corner, y_corner                       ! Coordinates of local left bottom corner of the block
     double precision , dimension(nx/dims(1), ny/dims(2)) :: x_Amp, y_Vel  ! Cartesian coordinates of cells 
                                                                           ! Size in each dimension is the number of cells 
@@ -224,14 +226,15 @@ do ivel=1,ny/dims(2)
 
 
                 !---Testing finding zeros---!
-                ! call find_zeros(phi,zero_counter,kink_flag)
                 call kinkSpotter(phi,kink_flag,kink_flag2,xjTemp,fMin,threshold,t) !!TESTING!!
                 call kinkSpotter2(phi,kink_flag2)
                 
 
             endif
 
-
+            if(t==time_steps .or. t==time_steps-1 ) thenf
+                call find_zeros(phi,zero_counter,zeros)
+            endif
 
         enddo 
 

@@ -1,9 +1,15 @@
 clear all 
 
-%
+%This subroutine checks the data coming from 
+%Fortran run for 3-field project for kink spectrum 
+%in 2-D parameter space of velocity and amplitude.
 
-%Kink counter 
+%Main Directory
+mainDir='dataAll';
+
+%Marker 
 count=0;
+
 for ivel=2:3
     
     %Set the velocity of Psi Gaussians
@@ -11,7 +17,6 @@ for ivel=2:3
     vel =  0.0501*ivel;
     stVel = num2str(vel);
     stVel = stVel(1:4);
-    % fprintf("Velocity:%s\n",stVel);
     velDir=append('vel=',stVel);
     
     for iamp=10:30
@@ -27,9 +32,8 @@ for ivel=2:3
         else
             stAmp = stAmp(1:3);
         end
-        % fprintf("Amplitude:%s\n",stAmp);
         ampDir=append('amp=',stAmp);
-        currentFolderName=append('dataAll/',velDir,'/',ampDir,'/');
+        currentFolderName=append(maindDir,'/',velDir,'/',ampDir,'/');
         fileName=append(currentFolderName,'kinkFound.dat');
 
         %Check if the kinkFound.dat exists in the current folder and store as boolean
@@ -40,7 +44,7 @@ for ivel=2:3
             count=count+1;
 
             %Record where the kinks are observed
-            coordAmp(count)=round(amp,2);
+            coordAmp(count)=round(amp,2);   %"2" means round to 2 digits to the right of the decimal point
             coordVel(count)=round(vel,2); 
         end
     end
@@ -48,7 +52,7 @@ end
 
 %--Plot the parameter space where kink are observed
 %Plot
-plot(coordAmp,coordVel,'square','MarkerSize',20)
+plot(coordAmp,coordVel,'square','MarkerSize',10,'MarkerFaceColor',[0,1,0])
 %Decorations
 axis([4 16 0 1]); %Range of the parameters (approximately)
 title('Kink Spectrum on Velocity and Amplitude Parameter Space') 
