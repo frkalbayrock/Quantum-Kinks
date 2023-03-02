@@ -13,7 +13,7 @@ integer :: zero_counter
 integer :: t1,t2,rate          !CPU TIMER TESTING
 logical :: secondLeap 
 double precision :: totalE
-double precision , dimension(lx:rx,0:1) :: phiLast2                 !Phi-field values at the last two snapshots
+! double precision , dimension(lx:rx,0:1) :: phiLast2                 !Phi-field values at the last two snapshots
                                                                     !To be used in findKink sub.
 !Changing Gaussians Parameters; g_amp loop variables and dir identifiers
 double precision :: vel, amp 
@@ -197,28 +197,6 @@ do ivel=1,ny/dims(2)
             call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
 
-            
-            
-            do j=lx,rx
-                !~~update for the next time step~~!
-                psi(j,0) = psi(j,1)
-                phi(j,0) = phi(j,1)
-                dpsidt(j,0) = dpsidt(j,1)
-                dphidt(j,0) = dphidt(j,1)
-                do k=lx,rx
-                    z(1,j,k,0) = z(1,j,k,1)
-                    z(2,j,k,0) = z(2,j,k,1)
-                    dzdt(1,j,k,0) = dzdt(1,j,k,1)
-                    dzdt(2,j,k,0) = dzdt(2,j,k,1)
-                enddo
-
-                !Take a snapshot of field values
-                if(mod(t,timeInterval)==0) then
-                    write(1,*) phi(j,1)
-                    write(2,*) psi(j,1)
-                endif    
-            enddo
-
             !~~~ Energy Calculation (snapshot) ~~~!
             if(mod(t,timeInterval)==0) then
 
@@ -233,14 +211,34 @@ do ivel=1,ny/dims(2)
 
             endif
 
-            ! if(t==time_steps .or. t==time_steps-1 ) then
-            !     call find_zeros(phi,zero_counter,zeros)
-            ! endif
+
+            !~~update for the next time step~~!
+            if (t/=time_steps) then !we don't update in the last time step
+                do j=lx,rx
+                    psi(j,0) = psi(j,1)
+                    phi(j,0) = phi(j,1)
+                    dpsidt(j,0) = dpsidt(j,1)
+                    dphidt(j,0) = dphidt(j,1)
+                    do k=lx,rx
+                        z(1,j,k,0) = z(1,j,k,1)
+                        z(2,j,k,0) = z(2,j,k,1)
+                        dzdt(1,j,k,0) = dzdt(1,j,k,1)
+                        dzdt(2,j,k,0) = dzdt(2,j,k,1)
+                    enddo
+
+                    !Take a snapshot of field values
+                    if(mod(t,timeInterval)==0) then
+                        write(1,*) phi(j,1)
+                        write(2,*) psi(j,1)
+                    endif    
+                enddo
+            endif
+
 
         enddo 
 
         !Check for kinks
-        call findKinks(phiLast2)
+        call findKinks(phi)
 
         !Closing data files
         close(unit=1)
@@ -249,6 +247,9 @@ do ivel=1,ny/dims(2)
         close(unit=4)
         close(unit=20)
         close(unit=21)
+
+
+
 
         ! !! If kink_flag is raised then show the velocity and amplitude.
         ! if (kink_flag.eq.1)then
@@ -266,6 +267,10 @@ do ivel=1,ny/dims(2)
         !     close(901)
         !     kink_flag2=0
         ! endif
+
+
+
+        
 
         !Go back to main data directory
         call chdir('..')
