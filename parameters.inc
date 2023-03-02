@@ -18,7 +18,7 @@ double precision, parameter :: L = dx*N
 double precision , parameter :: Pi = 4.*atan(1.,1.)
 !--Data Recorder
 integer, parameter :: nsnaps = 1250     !Number of snapshots
-integer :: interval                     !interval = int(time_steps/nsnaps)
+integer :: timeInterval                     !interval = int(time_steps/nsnaps)
                                         !Kac tanede bir kayit alacagimizi belirliyor
                                         !We don't calculate here because it may not be an integer
                                         !Also nsnaps might be bigger than time_steps which is a problem

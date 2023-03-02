@@ -13,7 +13,8 @@ integer :: zero_counter
 integer :: t1,t2,rate          !CPU TIMER TESTING
 logical :: secondLeap 
 double precision :: totalE
-
+double precision , dimension(lx:rx,0:1) :: phiLast2                 !Phi-field values at the last two snapshots
+                                                                    !To be used in findKink sub.
 !Changing Gaussians Parameters; g_amp loop variables and dir identifiers
 double precision :: vel, amp 
 integer :: ivel, iamp
@@ -24,8 +25,8 @@ integer :: kink_flag=0, kink_flag2=0        !! Raise the flag the first time we 
 double precision :: threshold = threshold_initial
 double precision :: xjTemp = xjTrigger_initial
 double precision :: fMin = fMin_initial
-double precision , allocatable , dimension(:) :: zeros
-double precision , allocatable , dimension(:,0:1) :: zeroArray 
+! double precision , allocatable , dimension(:) :: zeros
+! double precision , allocatable , dimension(:,0:1) :: zeroArray 
 
 
 
@@ -157,9 +158,9 @@ do ivel=1,ny/dims(2)
 
         !--Snapshotting criteria--!
         if (int(time_steps/nsnaps)==0) then !interval; record once out of how many time steps
-            interval=1                      !if nsnaps>time_steps==>int(time_steps/nsnaps)=0
+            timeInterval=1                      !if nsnaps>time_steps==>int(time_steps/nsnaps)=0
         else                                !this makes sure to avoid problem with mod function later
-            interval=int(time_steps/nsnaps) 
+            timeInterval=int(time_steps/nsnaps) 
         endif
 
         !--Write Info For Graphs--!
@@ -196,9 +197,10 @@ do ivel=1,ny/dims(2)
             call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
 
-            !~~update for the next time step~~!
+            
+            
             do j=lx,rx
-                
+                !~~update for the next time step~~!
                 psi(j,0) = psi(j,1)
                 phi(j,0) = phi(j,1)
                 dpsidt(j,0) = dpsidt(j,1)
@@ -211,32 +213,34 @@ do ivel=1,ny/dims(2)
                 enddo
 
                 !Take a snapshot of field values
-                if(mod(t,interval)==0) then
+                if(mod(t,timeInterval)==0) then
                     write(1,*) phi(j,1)
                     write(2,*) psi(j,1)
                 endif    
-
-
             enddo
 
             !~~~ Energy Calculation (snapshot) ~~~!
-            if(mod(t,interval)==0) then
-                call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
+            if(mod(t,timeInterval)==0) then
+
+                call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE) !!gotta check if we updated 0->1 correctly
                 write(3,*)totalE
 
-
+                !!We are changing these now!!
                 !---Testing finding zeros---!
-                call kinkSpotter(phi,kink_flag,kink_flag2,xjTemp,fMin,threshold,t) !!TESTING!!
-                call kinkSpotter2(phi,kink_flag2)
-                
+                ! call kinkSpotter(phi,kink_flag,kink_flag2,xjTemp,fMin,threshold,t) !!TESTING!!
+                ! call kinkSpotter2(phi,kink_flag2)
+                !!
 
             endif
 
-            if(t==time_steps .or. t==time_steps-1 ) thenf
-                call find_zeros(phi,zero_counter,zeros)
-            endif
+            ! if(t==time_steps .or. t==time_steps-1 ) then
+            !     call find_zeros(phi,zero_counter,zeros)
+            ! endif
 
         enddo 
+
+        !Check for kinks
+        call findKinks(phiLast2)
 
         !Closing data files
         close(unit=1)
@@ -246,22 +250,22 @@ do ivel=1,ny/dims(2)
         close(unit=20)
         close(unit=21)
 
-        !! If kink_flag is raised then show the velocity and amplitude.
-        if (kink_flag.eq.1)then
-            print*,"Found a possible kink for velocity: ",vel," amplitude: ",amp
-            open(file='kinkFound.dat',unit=900)
-            write(900,*)"Found a possible kink at time: ",t
-            close(900)
-            kink_flag=0
-        endif
-        !!TESTING!!
-        if (kink_flag2.eq.1)then
-            ! print*,"Found a possible kink for velocity: ",vel
-            open(file='kinkFound2.dat',unit=901)
-            write(901,*)"Found a possible kink for velocity: ",vel
-            close(901)
-            kink_flag2=0
-        endif
+        ! !! If kink_flag is raised then show the velocity and amplitude.
+        ! if (kink_flag.eq.1)then
+        !     print*,"Found a possible kink for velocity: ",vel," amplitude: ",amp
+        !     open(file='kinkFound.dat',unit=900)
+        !     write(900,*)"Found a possible kink at time: ",t
+        !     close(900)
+        !     kink_flag=0
+        ! endif
+        ! !!TESTING!!
+        ! if (kink_flag2.eq.1)then
+        !     ! print*,"Found a possible kink for velocity: ",vel
+        !     open(file='kinkFound2.dat',unit=901)
+        !     write(901,*)"Found a possible kink for velocity: ",vel
+        !     close(901)
+        !     kink_flag2=0
+        ! endif
 
         !Go back to main data directory
         call chdir('..')

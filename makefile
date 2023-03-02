@@ -8,6 +8,9 @@
   FLAGS = -Ofast  #-real-size 64
 
 OBJ = \
+zeroKinkModule.o\
+fitPack_subs.o\
+findKinks.o\
 derivative.o \
 encaps.o \
 eig.o \
@@ -19,11 +22,11 @@ fieldLeap.o \
 fieldFlux.o \
 energy.o \
 pbc.o \
-zeros.o \
-kinkSpotter.o\
-kinkSpotter2.o\
 photonkinkMain.o \
 
+# kinkSpotter.o\
+# kinkSpotter2.o\
+# zeros.o \
 
 # Program name
 PROGRAM = photonkink.out
