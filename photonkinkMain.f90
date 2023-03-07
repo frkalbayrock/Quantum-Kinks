@@ -13,20 +13,13 @@ integer :: zero_counter
 integer :: t1,t2,rate          !CPU TIMER TESTING
 logical :: secondLeap 
 double precision :: totalE
-! double precision , dimension(lx:rx,0:1) :: phiLast2                 !Phi-field values at the last two snapshots
+double precision , dimension(lx:rx,0:1) :: phiLast2                 !Phi-field values at the last two snapshots
                                                                     !To be used in findKink sub.
 !Changing Gaussians Parameters; g_amp loop variables and dir identifiers
 double precision :: vel, amp 
 integer :: ivel, iamp
 character(20) ::dirVel , dirAmp
 character(20) :: velFolder, ampFolder
-!Kink spotter parameters
-integer :: kink_flag=0, kink_flag2=0        !! Raise the flag the first time we encounter a zero.
-double precision :: threshold = threshold_initial
-double precision :: xjTemp = xjTrigger_initial
-double precision :: fMin = fMin_initial
-! double precision , allocatable , dimension(:) :: zeros
-! double precision , allocatable , dimension(:,0:1) :: zeroArray 
 
 
 
@@ -36,7 +29,7 @@ double precision :: fMin = fMin_initial
     
     !MPI EXCLUSIVES
     integer, parameter :: ndims = 2                       ! Topological dimension of the domain
-    integer, parameter, dimension(2) :: dims = (/1, 4/)   ! Amount of cores(processes) in each dimension
+    integer, parameter, dimension(2) :: dims = (/1, 1/)   ! Amount of cores(processes) in each dimension
     integer, parameter :: reduce_rank = 0                 !<=== for mpi_reduce and to determine a main rank
     integer ierr, nprocs, myrank
     integer cartesian_comm
@@ -47,8 +40,8 @@ double precision :: fMin = fMin_initial
     
     !DOMAIN DECOMPOSITION
     double precision, parameter :: dx_Amp=0.5d0, dy_Vel=0.05d0           ! Lattice spacing for domain (parameter space)
-    double precision, parameter :: amp_min = 1.0d0, vel_min = 0.6d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
-    double precision, parameter :: amp_max = 1.0d0, vel_max = 0.95d0    ! Global Max of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_min = 11.0d0, vel_min = 0.20d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_max = 11.0d0, vel_max = 0.20d0    ! Global Max of Amplitude(x) and Velocity(y) of the domain
     integer, parameter :: nx=nint((amp_max-amp_min)/dx_Amp+1)       ! Number of cells in x-direction in parameter space
     integer, parameter :: ny=nint((vel_max-vel_min)/dy_Vel+1)       ! Number of cells in y-direction in parameter space              
     double precision x_corner, y_corner                       ! Coordinates of local left bottom corner of the block
@@ -117,8 +110,8 @@ double precision :: fMin = fMin_initial
 
     !--To make sure dataAll folder created first--!
     ! call MPI_BARRIER(MPI_COMM_WORLD,ierr)
-    call execute_command_line('mkdir -p dataAll')
-    call chdir('dataAll')
+    call execute_command_line('mkdir -p dataAll1')
+    call chdir('dataAll1')
 
 ! !----------Search for kinks with changing velocity and amplitude------------!
 do ivel=1,ny/dims(2)
@@ -197,23 +190,22 @@ do ivel=1,ny/dims(2)
             call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
 
-            !~~~ Energy Calculation (snapshot) ~~~!
+        !~~~ Take a snap ~~~!    
             if(mod(t,timeInterval)==0) then
 
-                call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE) !!gotta check if we updated 0->1 correctly
+            !~~~ Energy Calculation (snapshot) ~~~!
+                call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
                 write(3,*)totalE
 
-                !!We are changing these now!!
-                !---Testing finding zeros---!
-                ! call kinkSpotter(phi,kink_flag,kink_flag2,xjTemp,fMin,threshold,t) !!TESTING!!
-                ! call kinkSpotter2(phi,kink_flag2)
-                !!
+            !~~~ Save last two snap field values into a different array for kink search later ~~~!
+                if(t==time_steps-timeInterval) phiLast2(:,0)=phi(:,1) !!gotta have time_steps to be multiple of nsnaps
+                if(t==time_steps)          phiLast2(:,1)=phi(:,1)     !!otherwise we get an error. (need a failsafe)
 
             endif
 
 
             !~~update for the next time step~~!
-            if (t/=time_steps) then !we don't update in the last time step
+            if (t/=time_steps) then !we don't update in the last time step !!
                 do j=lx,rx
                     psi(j,0) = psi(j,1)
                     phi(j,0) = phi(j,1)
@@ -234,11 +226,10 @@ do ivel=1,ny/dims(2)
                 enddo
             endif
 
-
         enddo 
 
         !Check for kinks
-        call findKinks(phi)
+        call findKinks(phiLast2)
 
         !Closing data files
         close(unit=1)
@@ -248,29 +239,6 @@ do ivel=1,ny/dims(2)
         close(unit=20)
         close(unit=21)
 
-
-
-
-        ! !! If kink_flag is raised then show the velocity and amplitude.
-        ! if (kink_flag.eq.1)then
-        !     print*,"Found a possible kink for velocity: ",vel," amplitude: ",amp
-        !     open(file='kinkFound.dat',unit=900)
-        !     write(900,*)"Found a possible kink at time: ",t
-        !     close(900)
-        !     kink_flag=0
-        ! endif
-        ! !!TESTING!!
-        ! if (kink_flag2.eq.1)then
-        !     ! print*,"Found a possible kink for velocity: ",vel
-        !     open(file='kinkFound2.dat',unit=901)
-        !     write(901,*)"Found a possible kink for velocity: ",vel
-        !     close(901)
-        !     kink_flag2=0
-        ! endif
-
-
-
-        
 
         !Go back to main data directory
         call chdir('..')

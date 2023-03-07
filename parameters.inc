@@ -2,7 +2,7 @@
 double precision , parameter :: dx = 0.4d0
 double precision , parameter :: dt = dx/50.0d0
 double precision , parameter :: r = (dt)/(dx**2)
-integer , parameter :: N = 250
+integer , parameter :: N = 1000
 integer , parameter :: lx = -N/2+1 , rx=N/2
 integer , parameter :: time_steps = 25000!<---- number of time steps.
 !---Couplings

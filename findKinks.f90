@@ -8,7 +8,7 @@ subroutine findKinks(phi)
 
     !Main variables
     double precision, dimension(lx:rx,0:1) :: phi
-    integer j,time, counter
+    integer j,i,time, counter
     !Zeros and smoothing
     double precision, dimension(lx:rx) :: xTemp
     double precision , allocatable , dimension(:) :: zeroArray
@@ -23,19 +23,21 @@ subroutine findKinks(phi)
     double precision, allocatable, dimension(:) :: kinksVel
     integer :: ierr
     !For spline
-    integer :: iopt=0,k=3,m=N,nest=1006, ipar=1, idim=1
+    integer :: iopt=0,k=3,m=N+2,nest=1006, ipar=1, idim=1
     integer::  lwrk=28000, nc=1006
-    integer ::  mx=N
+    integer ::  mx=N+2
     integer ::  ier,nn
     double precision ,dimension(1006) :: c
     double precision ,dimension(28000) :: wrk
     integer, dimension(1006) :: iwrk
-    double precision, dimension(lx:rx) :: v
-    real, dimension(N) :: u,x,w=1.0
+    double precision, dimension(lx-1:rx+1) :: v
+    real, dimension(N+2) :: u,x,w=1.0
     real :: s
     real , dimension(1006) :: t
     real :: fp
     
+    open(file='data/phiOG.dat',unit=101)
+    open(file='data/phiSmooth.dat',unit=102)
 
     do time=0,1
 
@@ -46,19 +48,25 @@ subroutine findKinks(phi)
         !Smooth the very close zeros like wrinkles on the kink. (Passive smoothing)
         call zeroSmoother(zeroArray,zeroArrayPerm)
 
+        !Set the smoothing parameter according to number of zeros.
+        if (size(zeroArray)<=10) s=15 
+        if (size(zeroArray)>10 .and. size(zeroArray)<18) s=50
+        if (size(zeroArray)>=18) s=100
 
-        ! !Set the smoothing parameter according to number of zeros.
-        ! if (size(zeroArray)<=10) s=15 !!
-        ! if (size(zeroArray)>10 .and. size(zeroArray)<18) s=50
-        ! if (size(zeroArray)>=18) s=100
-        s=50
     
     !--------------------------Smooth the data-------------------------!
-        x=phi(:,time) !!double to single change
+        !using pbc tells us rx+1=lx, but this doesn't tell us phi(rx)=phi(lx)
+        !where they are equal to each other is where they are actually connected.
+        !phi(rx+1/2)=phi(lx-1/2) which is midpoint between phi(rx) and phi(lx)
+        x(2:N+1)=phi(:,time) !!double to single change
+        x(1)=(phi(rx,time)+phi(lx,time))/2
+        x(N+2)=(phi(rx,time)+phi(lx,time))/2
 
         do j=lx,rx
             v(j)=dx*j!+(-N/2+2)
         enddo
+        v(lx-1)=lx*dx-dx/2
+        v(rx+1)=rx*dx+dx/2
         u=v !!maybe be more smart here. 
         
         !-Conditions to be satisfied before calling clocur
@@ -70,17 +78,18 @@ subroutine findKinks(phi)
         print*,"ier:",ier   !Error code of smoothing subroutine
         call curev(idim,t,nn,c,nc,k,u,m,x,mx,ier) !Evalutation of the function using B-spline rep.
 
-        !Write the data smoothed
-        do j=1,N
-            write(3,*) x(j)
+        
+        !Write the original and smoothed data
+        do j=lx,rx
+            write(101,*)phi(j,time)
+            i=j+rx+1
+            write(102,*) x(i)
         enddo
 
         ! x is the smooted data, we need to find zeros of it for approximate position of "kinks".
-        xTemp(:)=x    !!single to double conversion
+        xTemp(:)=x(2:N+1)    !!single to double conversion
         call find_zeros(xTemp,zeroArraySmooth)
 
-        print*,"OG",zeroArray
-        print*,"SM",zeroArraySmooth
         !Smooth the very close zeros like wrinkles on the kink. (Passive smoothing)
         call zeroSmoother(zeroArraySmooth,zeroArrayPermSmooth)
 
@@ -89,9 +98,7 @@ subroutine findKinks(phi)
     !----Match the zeros of smoothed and original
         call zerosMatch(zeroArrayPerm,zeroArrayPermSmooth,zeroFinal)
 
-
-
-
+    !---Save the matched zeros to distinct arrays
         if(time==0) then
             zerost0=zeroFinal   !save t=time_steps-1 to zerost0
         else 
@@ -114,19 +121,15 @@ subroutine findKinks(phi)
     enddo
 
 !-----------------------------Find the kinks--------------------------!
-        !Check if these arrays contain the similar roots and clean if there are mismatches
-
+        !-----Check if these arrays contain the similar roots and clean if there are mismatches
         call zeros_check(zerost0,zerost1)
-
 
         !Zeros are cleaned and matched for different time steps
         !Now check these zeros for kinks
         call kinkIdentifier(zerost0,zerost1,kinks,kinks0)
 
 
-        !Calculate velocities of kinks
-        allocate(kinksVel(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+    !------Velocities of kinks------!
 
         !--Snapshotting criteria--!
         if (int(time_steps/nsnaps)==0) then !interval; record once out of how many time steps
@@ -134,12 +137,15 @@ subroutine findKinks(phi)
         else                                !this makes sure to avoid problem with mod function later
             timeinterval=int(time_steps/nsnaps) 
         endif
-        do j=1,size(kinks),2
-            kinksVel = [kinksVel, (kinks(j)-kinks0(j))/(timeinterval*dt)&
-                        ,(kinks(j+1)-kinks0(j+1))/(timeinterval*dt)]
+
+        allocate(kinksVel(0),stat=ierr)
+            if(ierr /= 0) print*, "Allocation ERROR!"
+        !calculate velocities and store
+        do j=1,size(kinks)
+            kinksVel = [kinksVel, (kinks(j)-kinks0(j))/(timeinterval*dt)]
         enddo
         
-        !Record the found kinks !!NEEDS AN UPDATE
+    !------Record the found kinks------!
         open(file="data/kinks.dat",unit=1267)
         write(1267,*)"Number of Kinks:",size(kinks)
         write(1267,*)"The positions of kinks:"
