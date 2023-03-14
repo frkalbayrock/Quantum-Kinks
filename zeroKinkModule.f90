@@ -237,7 +237,6 @@ module zeroKinkModule
                     
                     if(mod(size(zeroTemp),2)==0) then !If it's a narrow dip, we don't record the zero at all.
                         !Do not smooth! 
-                        ! print*,zeroTemp
                         deallocate(zeroTemp,stat=ierr)
                             if(ierr /= 0) print*, "Deallocation ERROR!"
                     else 
@@ -326,7 +325,6 @@ module zeroKinkModule
             !First check zeros of the smoothed to match on both sides of 0.
             !If they don't match then delete the one that is in the array.
             !We rebuild the smoothed zeros array with zeros that have a partner.
-        ! print*,"Smooth zeros",zeroSmooth
         do i=1,size(zeroSmooth)
             currentZero=zeroSmooth(i)   !Zero to be checked
             do j=1,size(zeroSmooth)
@@ -339,8 +337,6 @@ module zeroKinkModule
                 endif
             enddo
         enddo
-        print*,"Fixed",zeroSmoothFixed
-        print*,"OG",zeroOG
 
         !----Match the smoothed zeros to the original ones----!
             !so we get the zeros in the original data
@@ -352,8 +348,6 @@ module zeroKinkModule
                 endif
             enddo
         enddo
-
-        ! print*,"Differences:",zeroOG-zeroSmoothFixed
         
 
         !----Find the zeros we missed----!
@@ -375,7 +369,6 @@ module zeroKinkModule
                 zeroFinal=[zeroFinal,-zeroFinal(i)]
             endif
         enddo
-        print*,"Final",zeroFinal
 
         !---Make sure what we just added is not an imaginary data point---!
             !We encountered problems due to numerical error 
@@ -576,15 +569,6 @@ module zeroKinkModule
                 kinkFlag2 = 1
             endif
 
-            !!For testing purposes
-            ! if (j==3) then
-            !     print*,"which zero?: ",zeros(j,0)
-            !     print*,"next one?: ",zeros(j+1,0)
-            !     print*,"flags:"
-            !     print*,kinkFlag1
-            !     print*,kinkFlag2
-            ! endif
-            !!
 
             !If both flags are up then add these (kink+anti-kink) to kink array
             if (kinkFlag1==1 .and. kinkFlag2==1) then
