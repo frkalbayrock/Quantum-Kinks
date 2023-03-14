@@ -283,7 +283,7 @@ module zeroKinkModule
                     !! but if it's right outside of the pair then don't know which one to pick correctly.
                     print*,"There is a dip close to a possible kink-2"
 
-                    !Don't need if statement since j is even already here for sure.
+                    !Don't need "if" statement since j is even already here for sure.
                     zeroSmooth=[zeroSmooth,zeroTemp(size(zeroTemp))]
 
                     deallocate(zeroTemp,stat=ierr)
@@ -311,10 +311,10 @@ module zeroKinkModule
         double precision, allocatable, dimension(:), intent(out) :: zeroFinal
         double precision, allocatable, dimension(:) :: zeroSmoothFixed  !where we removed the zeros that don't have partner.
         double precision :: currentZero
-        integer :: j,i,ierr, flag
+        integer :: j,i,ierr, flag, count
         double precision, parameter :: kinkHalfWidht=sqrt(2.d0/lambda)*1/eta     !!can be put in parameters.inc
         double precision ,parameter :: distanceCriteria = 3.0d0          !How much of a difference is allowed 
-                                                                        !between zeros symmetric around 0
+                                                                         !between zeros symmetric around 0 (in smoothzeros)
 
         allocate(zeroFinal(0),stat=ierr)
             if(ierr /= 0) print*, "Allocation ERROR!"
@@ -323,10 +323,10 @@ module zeroKinkModule
 
 
         !----Symmetrize the zeroSmooth array----! 
-        !First check zeros of the smoothed to match on both sides of 0.
-        !If they don't match then delete the one that is in the array.
-        !We rebuild the smoothed zeros array with zeros that have a partner.
-            print*,"Smooth zeros",zeroSmooth
+            !First check zeros of the smoothed to match on both sides of 0.
+            !If they don't match then delete the one that is in the array.
+            !We rebuild the smoothed zeros array with zeros that have a partner.
+        ! print*,"Smooth zeros",zeroSmooth
         do i=1,size(zeroSmooth)
             currentZero=zeroSmooth(i)   !Zero to be checked
             do j=1,size(zeroSmooth)
@@ -339,11 +339,12 @@ module zeroKinkModule
                 endif
             enddo
         enddo
-        ! print*,"Fixed",zeroSmoothFixed
+        print*,"Fixed",zeroSmoothFixed
+        print*,"OG",zeroOG
 
         !----Match the smoothed zeros to the original ones----!
-        !so we get the zeros in the original data
-        !that are more likely to be kinks
+            !so we get the zeros in the original data
+            !that are more likely to be kinks
         do i=1,size(zeroSmoothFixed)
             do j=1,size(zeroOG)
                 if (abs(zeroSmoothFixed(i)-zeroOG(j)) < 2.d0*kinkHalfWidht ) then
@@ -356,25 +357,49 @@ module zeroKinkModule
         
 
         !----Find the zeros we missed----!
-        !We can use the symmetry around 0 to recover some zeros we missed.
-        !This happens as a result of smoothing; 
-        !Smoothed functions not necessarily symmetric around 0.
+            !We can use the symmetry around 0 to recover some zeros we missed.
+            !This happens as a result of smoothing; 
+            !Smoothed functions not necessarily symmetric around 0.
         do i=1,size(zeroFinal) !!Since we only go over this line once it is fine to have a changing size later.
             currentZero=zeroFinal(i)
             flag=1  !Flag is up; assume no partner, if there is one lower the flag
             do j=1,size(zeroFinal)
                 if (i/=j) then
-                    if (abs(abs(currentZero)-abs(zeroFinal(j))) < 1.d0/10**(3)) then
+                    if (abs(abs(currentZero)-abs(zeroFinal(j))) < 0.5d0) then
                         flag=0
                     endif
                 endif
             enddo
-            !If flag is not lowered after checking everything than it means
+            !If flag is not lowered after checking everything than it means no partner
             if (flag==1) then
                 zeroFinal=[zeroFinal,-zeroFinal(i)]
             endif
         enddo
         print*,"Final",zeroFinal
+
+        !---Make sure what we just added is not an imaginary data point---!
+            !We encountered problems due to numerical error 
+            !--> field is not exactly symetric on both sides of zero
+            !Adding missed zero procedure was adding imaginary stuff because 
+            !it couldn't find a match on the other side that is close as 10^-3 -> already increased that for better results
+            !But just in case we wanna check if we added something that's not even real data.
+            !So we check for duplicates
+            !!For now all I do is to give an error message, should be enough.
+        do i=1,size(zeroFinal)
+            count=0
+            currentZero=zeroFinal(i)
+            do j=1,size(zeroFinal)
+                if (abs(currentZero-zeroFinal(j)) < 1.0d0) then
+                    count=count+1
+                endif
+            enddo
+            if (count>1) then
+                print*,"---Duplicate data---"
+                print*,"Stopping the run"
+                stop
+            endif
+        enddo
+
 
         !Reorder in case the array is not from lower to higher values
         !and store it in the final array
@@ -396,11 +421,11 @@ module zeroKinkModule
         double precision , allocatable , dimension(:), intent(inout) :: zero0 !zeros of previous time step
         double precision , allocatable , dimension(:), intent(inout) :: zero1 !zeros of last time step
         double precision , allocatable , dimension(:) :: zeroTemp
-        double precision , parameter :: distance=1.d0  !to check t0t1 zeros closeness !!might change it 
-
+        double precision , parameter :: distance=1.0d0  !to check t0t1 zeros closeness !!might change it 
+                                                       !!need changing anyway since we will look at further time apart t0-t1
         integer :: j,i,ierr
         double precision , parameter :: interval=5 !!move it to parameters.inc
-
+        integer :: count!!
 
         
         !First check if we have the same number zeros
@@ -421,14 +446,26 @@ module zeroKinkModule
                     if(ierr /= 0) print*, "Allocation ERROR!"
                 !-Reconstruct zero1 by comparing to zero0
                 do j=1,size(zero0)
+                    count=0!!
                     do i=1,size(zeroTemp)
                         if (abs(zeroTemp(i)-zero0(j))<distance) then
+                            count=count+1!!
                             zero1 = [zero1,zeroTemp(i)]
+                            !exit !!A failsafe to make sure we only add 1 element for each j
+                                  !!I could do this but it won't solve it, it might mismatch the zeros
+                                  !!which would give wrong velocities.
+                                  !!We need data so that it would be solved before it comes here.
                         endif
                     enddo
+                    if (count>1) then               !!For now we only give a warning message. 
+                        print*,"Attempt failed!"    !!(if we test it and get this message we gotta change stuff from earlier)
+                        print*,"Error occured when comparing t0vst1 zeros"
+                        print*,"STOPPING THE PROGRAM"
+                        stop
+                    endif
                 enddo
             elseif (size(zero0)>size(zero1)) then
-                !-Save zero1 into a temp array
+                !-Save zero0 into a temp array
                 zeroTemp=zero0
                 deallocate(zero0,stat=ierr)
                     if(ierr /= 0) print*, "Deallocation ERROR!"
@@ -436,11 +473,20 @@ module zeroKinkModule
                     if(ierr /= 0) print*, "Allocation ERROR!"
                 !-Reconstruct zero0 by comparing to zero1
                 do j=1,size(zero1)
+                    count=0!!
                     do i=1,size(zeroTemp)
                         if (abs(zeroTemp(i)-zero1(j))<distance) then
+                            count=count+1!!
                             zero0 = [zero0,zeroTemp(i)]
+                            ! exit
                         endif
                     enddo
+                    if (count>1) then               !!For now we only give a warning message. 
+                        print*,"Attempt failed!"    !!(if we test it and get this message we gotta change stuff from earlier)
+                        print*,"Error occured when comparing t0vst1 zeros"
+                        print*,"STOPPING THE PROGRAM"
+                        stop
+                    endif
                 enddo
             endif
             
@@ -501,6 +547,8 @@ module zeroKinkModule
         
 
         allocate(kinks(0),stat=ierr)
+            if(ierr /= 0) print*, "Allocation ERROR!"
+        allocate(kinks0(0),stat=ierr)
             if(ierr /= 0) print*, "Allocation ERROR!"
         allocate(zeros(size(zero0),0:1),stat=ierr) !0:1 is the time coordinate
             if(ierr /= 0) print*, "Allocation ERROR!"
