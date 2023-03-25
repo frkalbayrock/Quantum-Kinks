@@ -33,7 +33,7 @@ open(file='data/energies/energyZ.dat',unit=1909)
 ! !Energy densities (must be closed at the end so there is no unnecessary data accumulation, we only need at a certain time)
 ! open(file='data/energies/phi-ED.dat',unit=1951)
 ! open(file='data/energies/psi-ED.dat',unit=1952)
-! open(file='data/energies/Z-ED.dat',unit=1953)
+open(file='data/energies/Z-ED.dat',unit=1953)
 ! open(file='data/energies/totalEpsi.dat',unit=1954)
 
 
@@ -66,18 +66,18 @@ open(file='data/energies/energyZ.dat',unit=1909)
     ! totalGEpsi=0.
 
 do j=lx,rx
-    ! call derivative(j,1,phi,dphidx) 
-    ! call derivative(j,1,psi,dpsidx)
+    ! call derivative(j,0,phi,dphidx) 
+    ! call derivative(j,0,psi,dpsidx)
     call pbc(j,nnl,nnr)
 
     !-Kinetic energy density of phi and psi 
-    kEF = ( (dphidt(j,1))**2. + (dpsidt(j,1))**2. )/2.
+    kEF = ( (dphidt(j,0))**2. + (dpsidt(j,0))**2. )/2.
     !-Gradient energy density of phi and psi
-    dphidx(j,1) = (phi(nnr,1) - phi(j,1))/dx 
-    dpsidx(j,1) = (psi(nnr,1) - psi(j,1))/dx 
-    gEF = ( (dphidx(j,1))**2. + (dpsidx(j,1))**2. )/2.
+    dphidx(j,0) = (phi(nnr,0) - phi(j,0))/dx 
+    dpsidx(j,0) = (psi(nnr,0) - psi(j,0))/dx 
+    gEF = ( (dphidx(j,0))**2. + (dpsidx(j,0))**2. )/2.
     !-Potential energy density of phi and psi 
-    pEF = (-(mphi*phi(j,1))**2. + (mpsi*psi(j,1))**2.)/2. + (lambda*(phi(j,1))**4.)/4. & 
+    pEF = (-(mphi*phi(j,0))**2. + (mpsi*psi(j,0))**2.)/2. + (lambda*(phi(j,0))**4.)/4. & 
             +(lambda*eta**4.)/4.
     !-Interaction energy density of phi and psi 
     intEF = 0.
@@ -92,19 +92,19 @@ do j=lx,rx
 
     do k=lx,rx
         !-Kinetic energy density of  Z 
-        kEZ = kEZ + (dzdt(1,j,k,1)**2. + dzdt(2,j,k,1)**2.)/2.
+        kEZ = kEZ + (dzdt(1,j,k,0)**2. + dzdt(2,j,k,0)**2.)/2.
         !-Gradient energy density of  Z 
-        gEZ = gEZ + (   ( (z(1,nnr,k,1)-z(1,j,k,1))/dx )**2. &
-                      + ( (z(2,nnr,k,1)-z(2,j,k,1))/dx )**2. )/2.          
+        gEZ = gEZ + (   ( (z(1,nnr,k,0)-z(1,j,k,0))/dx )**2. &
+                      + ( (z(2,nnr,k,0)-z(2,j,k,0))/dx )**2. )/2.          
         !-Potential energy density of Z 
-        pEZ = pEZ + ( mrho**2. * ( z(1,j,k,1)**2. + z(2,j,k,1)**2. ) )/2. 
+        pEZ = pEZ + ( mrho**2. * ( z(1,j,k,0)**2. + z(2,j,k,0)**2. ) )/2. 
         !-Interaction energy density of  Z-phi, Z-psi 
-        intEZ = intEZ + (alpha/2.*phi(j,1)**2. + beta/2.*psi(j,1)**2.)&
-                            *( z(1,j,k,1)**2. + z(2,j,k,1)**2. )          
+        intEZ = intEZ + (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)&
+                            *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )          
     enddo
 
     !Renormalization 
-    intEZ = intEZ - (alpha/2.*phi(j,1)**2. + beta/2.*psi(j,1)**2.)*meanphiSqINF(j)
+    intEZ = intEZ - (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
 
     !Total energy density of Z along with interactions
     quantumEZ = (kEZ + gEZ + pEZ + intEZ)/dx**2      !<--Overall 1/dx^2 factor added here
@@ -118,10 +118,10 @@ do j=lx,rx
 
 
     ! !!Turn on only when necessary!!
-    ! !PHI
-    ! kEphi = ((dphidt(j,1))**2.)/2
-    ! gEphi = ((dphidx(j,1))**2.)/2
-    ! pEphi = ( lambda*(phi(j,1)**2 - eta**2)**2 )/4
+    ! !---PHI
+    ! kEphi = ((dphidt(j,0))**2.)/2
+    ! gEphi = ((dphidx(j,0))**2.)/2
+    ! pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
 
     ! EDphi = kephi + gEphi + pEphi !phi energy density
     ! totalEphi = totalEphi +  dx*(EDphi) !phi enegy
@@ -131,10 +131,10 @@ do j=lx,rx
     !  !Write phi energy density 
     ! write(1951,*)EDphi
 
-    !PSI
-    ! kEpsi = ((dpsidt(j,1))**2. )/2.
-    ! gEpsi = ((dpsidx(j,1))**2. )/2.
-    ! pEpsi = ((mpsi*psi(j,1))**2.)/2.
+    ! !---PSI
+    ! kEpsi = ((dpsidt(j,0))**2. )/2.
+    ! gEpsi = ((dpsidx(j,0))**2. )/2.
+    ! pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
     ! EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
     ! totalEpsi = totalEpsi + dx*(EDpsi + intEpsi)
@@ -147,7 +147,7 @@ do j=lx,rx
 
     ! !!Turn on only when necessary
     ! !Write Z energy density and total Z-energy
-    ! write(1953,*)quantumEZ
+    write(1953,*)quantumEZ
     ! totalZE = totalZE + dx*quantumEZ
 
     
@@ -171,7 +171,7 @@ enddo
 ! !Closing energy density recorders so there is no data unnecessary data accumulation)
 ! close(1951)
 ! close(1952)
-! close(1953)
+close(1953)
 ! close(1954)
 
 return 

@@ -40,8 +40,8 @@ character(20) :: velFolder, ampFolder
     
     !DOMAIN DECOMPOSITION
     double precision, parameter :: dx_Amp=0.5d0, dy_Vel=0.05d0           ! Lattice spacing for domain (parameter space)
-    double precision, parameter :: amp_min = 11.0d0, vel_min = 0.20d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
-    double precision, parameter :: amp_max = 11.0d0, vel_max = 0.20d0    ! Global Max of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_min = 11.0d0, vel_min = 0.30d0      ! Global Min of Amplitude(x) and Velocity(y) of the domain
+    double precision, parameter :: amp_max = 11.0d0, vel_max = 0.30d0    ! Global Max of Amplitude(x) and Velocity(y) of the domain
     integer, parameter :: nx=nint((amp_max-amp_min)/dx_Amp+1)       ! Number of cells in x-direction in parameter space
     integer, parameter :: ny=nint((vel_max-vel_min)/dy_Vel+1)       ! Number of cells in y-direction in parameter space              
     double precision x_corner, y_corner                       ! Coordinates of local left bottom corner of the block
@@ -189,42 +189,42 @@ do ivel=1,ny/dims(2)
             !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
             call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
+            !~~Update for the next time step and Snapshot field values~~!
+            do j=lx,rx
+                psi(j,0) = psi(j,1)
+                phi(j,0) = phi(j,1)
+                dpsidt(j,0) = dpsidt(j,1)
+                dphidt(j,0) = dphidt(j,1)
+                do k=lx,rx
+                    z(1,j,k,0) = z(1,j,k,1)
+                    z(2,j,k,0) = z(2,j,k,1)
+                    dzdt(1,j,k,0) = dzdt(1,j,k,1)
+                    dzdt(2,j,k,0) = dzdt(2,j,k,1)
+                enddo
 
-        !~~~ Take a snap ~~~!    
+                !Take a snapshot of field values
+                if(mod(t,timeInterval)==0) then
+                    write(1,*) phi(j,1)
+                    write(2,*) psi(j,1)
+                endif    
+            enddo
+            
+
+            !~~~ Take a snap ~~~!    
             if(mod(t,timeInterval)==0) then
 
-            !~~~ Energy Calculation (snapshot) ~~~!
+             !~~~ Energy Calculation (snapshot) ~~~!
                 call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
                 write(3,*)totalE
 
-            !~~~ Save last two snap field values into a different array for kink search later ~~~!
+             !~~~ Save last two snap field values into a different array for kink search later ~~~!
                 if(t==time_steps-timeInterval) phiLast2(:,0)=phi(:,1) !!gotta have time_steps to be multiple of nsnaps
                 if(t==time_steps)          phiLast2(:,1)=phi(:,1)     !!otherwise we get an error. (need a failsafe)
 
             endif
 
 
-            !~~update for the next time step~~!
-            if (t/=time_steps) then !we don't update in the last time step !!
-                do j=lx,rx
-                    psi(j,0) = psi(j,1)
-                    phi(j,0) = phi(j,1)
-                    dpsidt(j,0) = dpsidt(j,1)
-                    dphidt(j,0) = dphidt(j,1)
-                    do k=lx,rx
-                        z(1,j,k,0) = z(1,j,k,1)
-                        z(2,j,k,0) = z(2,j,k,1)
-                        dzdt(1,j,k,0) = dzdt(1,j,k,1)
-                        dzdt(2,j,k,0) = dzdt(2,j,k,1)
-                    enddo
-
-                    !Take a snapshot of field values
-                    if(mod(t,timeInterval)==0) then
-                        write(1,*) phi(j,1)
-                        write(2,*) psi(j,1)
-                    endif    
-                enddo
-            endif
+            
 
         enddo 
 
