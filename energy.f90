@@ -8,7 +8,8 @@ include 'parameters.inc'
 double precision , dimension(lx:rx,0:1) :: phi, dphidt, dphidx, psi, dpsidt, dpsidx
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt 
 integer :: j,k,nnl,nnr
-double precision :: intEZ, gEZ, kEZ, pEZ, kEF, gEF, pEF, intEF
+double precision :: intEZ, gEZ, gEZfwd, gEZbkd, kEZ, pEZ, kEF, gEF, pEF, intEF
+double precision :: kEZREN, gEZREN, pEZREN
 double precision :: classicalEF , quantumEZ, sumE, totalE
 double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization  
 
@@ -34,7 +35,6 @@ open(file='data/energies/energyZ.dat',unit=1909)
 ! open(file='data/energies/phi-ED.dat',unit=1951)
 ! open(file='data/energies/psi-ED.dat',unit=1952)
 open(file='data/energies/Z-ED.dat',unit=1953)
-! open(file='data/energies/totalEpsi.dat',unit=1954)
 
 
 !------Initialize energy densities and energy------!
@@ -94,8 +94,11 @@ do j=lx,rx
         !-Kinetic energy density of  Z 
         kEZ = kEZ + (dzdt(1,j,k,0)**2. + dzdt(2,j,k,0)**2.)/2.
         !-Gradient energy density of  Z 
-        gEZ = gEZ + (   ( (z(1,nnr,k,0)-z(1,j,k,0))/dx )**2. &
-                      + ( (z(2,nnr,k,0)-z(2,j,k,0))/dx )**2. )/2.          
+        gEZfwd =  (   ( (z(1,nnr,k,0)-z(1,j,k,0))/dx )**2. &
+                      + ( (z(2,nnr,k,0)-z(2,j,k,0))/dx )**2. )/2. 
+        gEZbkd =  (   ( (z(1,j,k,0)-z(1,nnl,k,0))/dx )**2. &
+                      + ( (z(2,j,k,0)-z(2,nnl,k,0))/dx )**2. )/2. 
+        gEZ = gEZ + (gEZfwd + gEZbkd)/2.d0
         !-Potential energy density of Z 
         pEZ = pEZ + ( mrho**2. * ( z(1,j,k,0)**2. + z(2,j,k,0)**2. ) )/2. 
         !-Interaction energy density of  Z-phi, Z-psi 
@@ -103,22 +106,42 @@ do j=lx,rx
                             *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )          
     enddo
 
-    !Renormalization 
+    !-Renormalization 
     intEZ = intEZ - (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
 
-    !Total energy density of Z along with interactions
+    !-Total energy density of Z along with interactions
     quantumEZ = (kEZ + gEZ + pEZ + intEZ)/dx**2      !<--Overall 1/dx^2 factor added here
 
-    !Total energy density
+    !-Zero-point energy
+    kEZREN = 0.
+    gEZREN = 0.
+    pEZREN = 0.
+        !---------PHI=ETA METHOD----------!
+        !We calculate the energy density of quantum when phi=eta and psi=0 for vacuum; which is the zero-point energy.
+        !This method is same as setting couplings to zero. This way it is easier to calculate. 
+        !!This works only if the ends of the lattice stays in vacuum.
+    do k=lx,rx
+        !Kinetic energy density of  Z 
+        kEZREN = kEZREN + (dzdt(1,rx,k,0)**2. + dzdt(2,rx,k,0)**2.)/2.
+        !Gradient energy density of  Z 
+        gEZREN = gEZREN + (   ( (z(1,rx,k,0)-z(1,rx-1,k,0))/dx )**2. &
+                        + ( (z(2,rx,k,0)-z(2,rx-1,k,0))/dx )**2. )/2.          
+        !Potential energy density of Z 
+        pEZREN = pEZREN + ( mrho**2. * ( z(1,rx,k,0)**2. + z(2,rx,k,0)**2. ) )/2.         
+    enddo
+        !Subtract zero point energy
+    quantumEZ = quantumEZ - (kEZREN+gEZREN+pEZREN)/dx**2
+
+    !-Total energy density
     sumE =  classicalEF + quantumEZ
 
-    !Total energy integral
+    !-Total energy integral
     totalE = totalE + dx*sumE
 
 
 
     ! !!Turn on only when necessary!!
-    ! !---PHI
+    ! !---PHI Energy
     ! kEphi = ((dphidt(j,0))**2.)/2
     ! gEphi = ((dphidx(j,0))**2.)/2
     ! pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
@@ -131,7 +154,7 @@ do j=lx,rx
     !  !Write phi energy density 
     ! write(1951,*)EDphi
 
-    ! !---PSI
+    ! !---PSI Energy
     ! kEpsi = ((dpsidt(j,0))**2. )/2.
     ! gEpsi = ((dpsidx(j,0))**2. )/2.
     ! pEpsi = ((mpsi*psi(j,0))**2.)/2.
@@ -166,13 +189,10 @@ enddo
 ! write(1907,*)totalKEpsi
 ! write(1908,*)totalGEpsi
 ! write(1909,*)totalZE
-! write(1954,*)"Total Psi Energy: ",totalEpsi
-! write(1954,*)"Kink Energy",2.*sqrt(2.)/3.*(mphi**3)/lambda
 ! !Closing energy density recorders so there is no data unnecessary data accumulation)
 ! close(1951)
 ! close(1952)
 close(1953)
-! close(1954)
 
 return 
 end
