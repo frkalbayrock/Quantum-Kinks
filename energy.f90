@@ -11,13 +11,16 @@ integer :: j,k,nnl,nnr
 double precision :: intEZ, gEZ, gEZfwd, gEZbkd, kEZ, pEZ, kEF, gEF, pEF, intEF
 double precision :: kEZREN, gEZREN, pEZREN
 double precision :: classicalEF , quantumEZ, sumE, totalE
-double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization  
+double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization
+! !!TESTING
+! double precision :: intPHiZ, intPSiZ
+! double precision :: quanPHiZ,quanPSiZ
 
 ! !!Turn on only when necessary
-! double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi, totalZE, intEpsi
-! double precision :: totalPEphi, totalKEphi,totalGEphi
-! double precision :: totalPEpsi, totalKEpsi,totalGEpsi
-! double precision :: EDphi, EDpsi
+double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi, totalZE!, intEpsi
+double precision :: totalPEphi, totalKEphi,totalGEphi
+double precision :: totalPEpsi, totalKEpsi,totalGEpsi
+double precision :: EDphi, EDpsi
 
 !Total respective energies
 open(file='data/energies/energyPHI.dat',unit=1901)
@@ -35,6 +38,11 @@ open(file='data/energies/energyZ.dat',unit=1909)
 ! open(file='data/energies/phi-ED.dat',unit=1951)
 ! open(file='data/energies/psi-ED.dat',unit=1952)
 open(file='data/energies/Z-ED.dat',unit=1953)
+! !!TESTING
+! open(file='data/energies/PHiZ-ED.dat',unit=1961)
+! open(file='data/energies/PSiZ-ED.dat',unit=1962)
+! open(file='data/energies/interactionE1.dat',unit=1963)
+! open(file='data/energies/interactionE2.dat',unit=1964)
 
 
 !------Initialize energy densities and energy------!
@@ -89,7 +97,9 @@ do j=lx,rx
         gEZ = 0.
         pEZ = 0.
         intEZ=0.
-
+        ! !!TESTING
+        ! intPHiZ=0
+        ! intPSiZ=0
     do k=lx,rx
         !-Kinetic energy density of  Z 
         kEZ = kEZ + (dzdt(1,j,k,0)**2. + dzdt(2,j,k,0)**2.)/2.
@@ -103,14 +113,24 @@ do j=lx,rx
         pEZ = pEZ + ( mrho**2. * ( z(1,j,k,0)**2. + z(2,j,k,0)**2. ) )/2. 
         !-Interaction energy density of  Z-phi, Z-psi 
         intEZ = intEZ + (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)&
-                            *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )          
+                            *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
+        ! !!Getting individual interaction energies---TESTING
+        ! intPHiZ= intPHiZ + alpha/2.*phi(j,0)**2*( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
+        ! intPSiZ= intPSiZ + beta/2.*psi(j,0)**2.*( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
+
     enddo
 
     !-Renormalization 
     intEZ = intEZ - (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
+    ! !!TESTING
+    ! intPHiZ = intPHiZ - (alpha/2.*phi(j,0)**2.)*meanphiSqINF(j)
+    ! intPSiZ = intPSiZ - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
 
     !-Total energy density of Z along with interactions
     quantumEZ = (kEZ + gEZ + pEZ + intEZ)/dx**2      !<--Overall 1/dx^2 factor added here
+    ! !!TESTING
+    ! quanPHiZ=(kEZ + gEZ + pEZ + intPHiZ)/dx**2 
+    ! quanPSiZ=(kEZ + gEZ + pEZ + intPSiZ)/dx**2 
 
     !-Zero-point energy
     kEZREN = 0.
@@ -131,6 +151,13 @@ do j=lx,rx
     enddo
         !Subtract zero point energy
     quantumEZ = quantumEZ - (kEZREN+gEZREN+pEZREN)/dx**2
+    ! !!TESTING
+    ! quanPHiZ=quanPHiZ-(kEZREN+gEZREN+pEZREN)/dx**2
+    ! quanPSiZ=quanPSiZ-(kEZREN+gEZREN+pEZREN)/dx**2
+    ! write(1961,*)quanPHiZ
+    ! write(1962,*)quanPSiZ
+    ! write(1963,*)quantumEZ-(kEZ+gEZ+pEZ)
+    ! write(1964,*)intEZ
 
     !-Total energy density
     sumE =  classicalEF + quantumEZ
@@ -160,7 +187,7 @@ do j=lx,rx
     ! pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
     ! EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
-    ! totalEpsi = totalEpsi + dx*(EDpsi + intEpsi)
+    ! totalEpsi = totalEpsi + dx*(EDpsi)! + intEpsi)
     ! totalKEpsi = totalKEpsi + dx*(kEpsi)
     ! totalPEpsi = totalPEpsi + dx*(pEpsi)
     ! totalGEpsi = totalGEpsi + dx*(gEpsi)
@@ -192,7 +219,7 @@ enddo
 ! !Closing energy density recorders so there is no data unnecessary data accumulation)
 ! close(1951)
 ! close(1952)
-close(1953)
+! close(1953)
 
 return 
 end

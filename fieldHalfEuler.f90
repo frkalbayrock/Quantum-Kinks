@@ -1,4 +1,4 @@
-subroutine fieldHalfStepEuler(t,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+subroutine fieldHalfStepEuler(t,phi,dphidt,psi,dpsidt,z,dzdt)!,meanphiSqINF)
 
 !This subroutine initiates the Leap Frog engine
 !The first iteration includes only a Half-Step Euler 
@@ -9,10 +9,10 @@ subroutine fieldHalfStepEuler(t,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 implicit none
 include 'parameters.inc'
 double precision , dimension(lx:rx,0:1) :: phi, dphidt , psi, dpsidt  !Fields and their time and space derivatives
-double precision , dimension(lx:rx)     :: phiFlux, psiFlux
+! double precision , dimension(lx:rx)     :: phiFlux, psiFlux
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt
-double precision , dimension(2,lx:rx,lx:rx) :: zflux
-double precision , dimension(lx:rx) ::  meanphiSqINF                 !<phi_q^2> at t=0 used for renormalization
+! double precision , dimension(2,lx:rx,lx:rx) :: zflux
+! double precision , dimension(lx:rx) ::  meanphiSqINF                 !<phi_q^2> at t=0 used for renormalization
 integer :: j,k,t
 
 

@@ -5,7 +5,7 @@ clear all
 %in 2-D parameter space of velocity and amplitude.
 
 %Main Directory
-mainDir='dataAll';
+mainDir='../dataAll';
 
 %Marker 
 count=0;
@@ -34,18 +34,22 @@ for ivel=2:3
         end
         ampDir=append('amp=',stAmp);
         currentFolderName=append(maindDir,'/',velDir,'/',ampDir,'/');
-        fileName=append(currentFolderName,'kinkFound.dat');
+        fileName=append(currentFolderName,'kinks.dat');
 
-        %Check if the kinkFound.dat exists in the current folder and store as boolean
-        kinkFlag = isfile(fileName);
+        fileamp = fopen(fileName,'r');
+        fscanf(fileamp,'%s',1);
+        numberofKinks = fscanf(fileamp,'%f',1);
 
-        if kinkFlag==1
-            fprintf('found one, amp= %f, velocity=%f \n',round(amp,2),round(vel,2));
+
+        if numberofKinks==0
+            fprintf('No kinks, amp= %f, velocity=%f \n',round(amp,2),round(vel,2));
+        elseif numberofKinks>0
             count=count+1;
-
             %Record where the kinks are observed
             coordAmp(count)=round(amp,2);   %"2" means round to 2 digits to the right of the decimal point
             coordVel(count)=round(vel,2); 
+        else
+            fprintf("There was an error -- number of kinks wasn't read correctly")
         end
     end
 end

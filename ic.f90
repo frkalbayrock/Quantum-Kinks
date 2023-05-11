@@ -9,7 +9,7 @@ double precision , dimension(lx:rx,0:1) :: phi, dphidt , psi, dpsidt  !Fields an
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt            !CQC Matrices 
 double precision , dimension(lx:rx,lx:rx) :: S_omgZero, invS_omgZero  !S:sqrt --> sqrt(omega_zero) and inverse[sqrt(omega_zero)]
 double precision , dimension(lx:rx)     ::  meanphiSqINF   
-double precision ::  meanphiSq                                  !<phi_q^2> at t=0 and alpha=0 used for renormalization  
+! double precision ::  meanphiSq                                  !<phi_q^2> at t=0 and alpha=0 used for renormalization  
 integer :: j, k
 double precision :: x
 double precision , intent(in) :: vel,amp

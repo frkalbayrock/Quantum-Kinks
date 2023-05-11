@@ -1,4 +1,4 @@
-subroutine fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
+subroutine fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
 
 !This subroutine continues the next steps of the Crank Nicolson engine.
 !After Euler step from the first iteration we reach a half step bar(1) values.     
@@ -19,14 +19,13 @@ subroutine fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
 implicit none
 include 'parameters.inc'
 double precision , dimension(lx:rx,0:1) :: phi, dphidt , psi, dpsidt  !Fields and their time and space derivatives
-double precision , dimension(lx:rx,1) :: phiTemp, dphidtTemp , psiTemp, dpsidtTemp  !Fields and their time and space derivatives
+! double precision , dimension(lx:rx,1) :: phiTemp, dphidtTemp , psiTemp, dpsidtTemp  !Fields and their time and space derivatives
 double precision , dimension(lx:rx)     :: phiFlux, psiFlux
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt
-double precision , dimension(2,lx:rx,lx:rx,1) :: zTemp, dzdtTemp
+! double precision , dimension(2,lx:rx,lx:rx,1) :: zTemp, dzdtTemp
 double precision , dimension(2,lx:rx,lx:rx) :: zflux
 double precision , dimension(lx:rx) :: meanphiSqINF
 integer :: j,k
-logical :: secondLeap
  
 
 

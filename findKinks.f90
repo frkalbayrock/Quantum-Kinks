@@ -5,10 +5,10 @@ subroutine findKinks(phi)
     use zeroKinkModule
     implicit none
     include 'parameters.inc'
-
+    integer :: timeInterval
     !Main variables
     double precision, dimension(lx:rx,0:1) :: phi
-    integer j,i,time, counter
+    integer j,i,time
     !Zeros and smoothing
     double precision, dimension(lx:rx) :: xTemp
     double precision , allocatable , dimension(:) :: zeroArray
@@ -27,8 +27,10 @@ subroutine findKinks(phi)
     integer ,parameter ::  lwrk=28000, nc=1008
     integer ::  mx=N+2
     integer ::  ier,nn
-    double precision ,dimension(nc) :: c
-    double precision ,dimension(lwrk) :: wrk
+    ! double precision ,dimension(nc) :: c !!MAYBE CHANGE THESE TOO TO REAL
+    real ,dimension(nc) :: c
+    ! double precision ,dimension(lwrk) :: wrk
+    real ,dimension(lwrk) :: wrk
     integer, dimension(1008) :: iwrk
     double precision, dimension(lx-1:rx+1) :: v
     real, dimension(N+2) :: u,x,w=1.0
@@ -121,7 +123,7 @@ subroutine findKinks(phi)
     enddo
 
 !-----------------------------Find the kinks--------------------------!
-        !-----Check if these arrays contain the similar roots and clean if there are mismatches
+    !-----Check if these arrays contain the similar roots and clean if there are mismatches
         call zeros_check(zerost0,zerost1)
 
         !Zeros are cleaned and matched for different time steps
@@ -147,16 +149,19 @@ subroutine findKinks(phi)
         
     !------Record the found kinks------!
         open(file="data/kinks.dat",unit=1267)
-        write(1267,*)"Number of Kinks:",size(kinks)
+        write(1267,*)"Number of Kinks:"
+        write(1267,*)size(kinks)
         write(1267,*)"The positions of kinks:"
         do j=1,size(kinks)
-            write(1267,*),kinks(j)
+            write(1267,*)kinks(j)
         enddo
         write(1267,*)"The velocities of kinks:"
         do j=1,size(kinksVel)
             write(1267,*)kinksVel(j)
         enddo
+        write(1267,*) "s=",s
         close(unit=1267)
+       
         ! print*,"----------------------------"
         ! if (size(kinks)>1) then
         !     print*,"Number of Kinks: ",size(kinks)

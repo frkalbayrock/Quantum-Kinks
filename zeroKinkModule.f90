@@ -91,7 +91,7 @@ module zeroKinkModule
         double precision, parameter :: kinkHalfWidht=sqrt(2.d0/lambda)*1/eta     !!can be put in parameters.inc
         double precision, parameter :: mltp = 4.0d0
         double precision, parameter :: widthCriterion=mltp*kinkHalfWidht
-        integer :: ierr, j, i 
+        integer :: ierr, j 
         double precision :: distance, xj, xjNext
         integer :: flag = 0     !When flag is up, it means there are at least two zeros that are too close to each other.
 
@@ -312,7 +312,7 @@ module zeroKinkModule
         double precision :: currentZero
         integer :: j,i,ierr, flag, count
         double precision, parameter :: kinkHalfWidht=sqrt(2.d0/lambda)*1/eta     !!can be put in parameters.inc
-        double precision ,parameter :: distanceCriteria = 3.0d0          !How much of a difference is allowed 
+        double precision ,parameter :: distanceCriteria = 3.5d0          !How much of a difference is allowed 
                                                                          !between zeros symmetric around 0 (in smoothzeros)
 
         allocate(zeroFinal(0),stat=ierr)
@@ -343,7 +343,7 @@ module zeroKinkModule
             !that are more likely to be kinks
         do i=1,size(zeroSmoothFixed)
             do j=1,size(zeroOG)
-                if (abs(zeroSmoothFixed(i)-zeroOG(j)) < 2.d0*kinkHalfWidht ) then
+                if (abs(zeroSmoothFixed(i)-zeroOG(j)) < 2.4d0*kinkHalfWidht ) then
                     zeroFinal = [zeroFinal, zeroOG(j)]
                 endif
             enddo
@@ -414,7 +414,7 @@ module zeroKinkModule
         double precision , allocatable , dimension(:), intent(inout) :: zero0 !zeros of previous time step
         double precision , allocatable , dimension(:), intent(inout) :: zero1 !zeros of last time step
         double precision , allocatable , dimension(:) :: zeroTemp
-        double precision , parameter :: distance=1.0d0  !to check t0t1 zeros closeness !!might change it 
+        double precision , parameter :: distance=1.5d0  !to check t0t1 zeros closeness !!might change it 
                                                        !!need changing anyway since we will look at further time apart t0-t1
         integer :: j,i,ierr
         double precision , parameter :: interval=5 !!move it to parameters.inc
@@ -450,7 +450,7 @@ module zeroKinkModule
                                   !!We need data so that it would be solved before it comes here.
                         endif
                     enddo
-                    if (count>1) then               !!For now we only give a warning message. 
+                    if (count/=1) then               !!For now we only give a warning message. 
                         print*,"Attempt failed!"    !!(if we test it and get this message we gotta change stuff from earlier)
                         print*,"Error occured when comparing t0vst1 zeros"
                         print*,"STOPPING THE PROGRAM"
@@ -474,7 +474,7 @@ module zeroKinkModule
                             ! exit
                         endif
                     enddo
-                    if (count>1) then               !!For now we only give a warning message. 
+                    if (count/=1) then               !!For now we only give a warning message. 
                         print*,"Attempt failed!"    !!(if we test it and get this message we gotta change stuff from earlier)
                         print*,"Error occured when comparing t0vst1 zeros"
                         print*,"STOPPING THE PROGRAM"
@@ -533,7 +533,7 @@ module zeroKinkModule
         integer :: kinkFlag2=0                                !other checks if the distance increased between zeros   
         double precision, dimension(0:1) :: distance          !(0) represents previous time step, (1) last
         double precision, dimension(0:1) :: xj,xjNext           
-        integer :: j,i,t
+        integer :: j,t
         double precision :: kinkWidht=2*sqrt(2.d0/lambda)*1/eta     !!can be put in parameters.inc
         integer :: mltp=4         !Multiplier for widht of the kink !!can be put in parameters.inc
         integer :: ierr           !Allocation error check

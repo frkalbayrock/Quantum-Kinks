@@ -1,17 +1,18 @@
 program photonkink
+use zeroKinkModule
 implicit none
 include 'mpif.h'
 !============================================================================!
 !~~~~======================== Initial conditions ========================~~~~!
 !============================================================================!
 include 'parameters.inc'
+integer :: timeInterval
 double precision , dimension(lx:rx,0:1) :: phi, dphidt, psi, dpsidt  !Fields and their time and space derivatives
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt           !CQC matrices related to the quantum field
 double precision , dimension(lx:rx) ::  meanphiSqINF                 !<phi_q^2> at t=0 used for renormalization
 integer :: j,k,t,i
-integer :: zero_counter
+! integer :: zero_counter
 integer :: t1,t2,rate          !CPU TIMER TESTING
-logical :: secondLeap 
 double precision :: totalE
 double precision , dimension(lx:rx,0:1) :: phiLast2                 !Phi-field values at the last two snapshots
                                                                     !To be used in findKink sub.
@@ -20,6 +21,8 @@ double precision :: vel, amp
 integer :: ivel, iamp
 character(20) ::dirVel , dirAmp
 character(20) :: velFolder, ampFolder
+!!TESTING!!
+double precision , allocatable , dimension(:) :: zeros
 
 
 
@@ -49,7 +52,7 @@ character(20) :: velFolder, ampFolder
                                                                           ! Size in each dimension is the number of cells 
                                                                           ! for each process
     
-    
+
     !~~~~=== Setting and Initializing MPI ===~~~~!
     call mpi_init(ierr)
     call mpi_comm_size(MPI_COMM_WORLD, nprocs, ierr)      !<--- nprocs=total number of proceses
@@ -148,6 +151,8 @@ do ivel=1,ny/dims(2)
         open(file = 'data/info.dat',unit = 4)
         open(file = 'data/initial configuration_phi.dat', unit = 20)
         open(file = 'data/initial configuration_psi.dat', unit = 21)
+        !!TESTING
+        open(file= 'data/zeros.dat',unit=22)
 
         !--Snapshotting criteria--!
         if (int(time_steps/nsnaps)==0) then !interval; record once out of how many time steps
@@ -183,11 +188,11 @@ do ivel=1,ny/dims(2)
             !---Leapfrog - Position Verlet Scheme---!
 
             !~~~~~~~First Iteration~~~~~~~!
-            call fieldHalfStepEuler(0,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+            call fieldHalfStepEuler(0,phi,dphidt,psi,dpsidt,z,dzdt)!,meanphiSqINF)
             !~~~~~~~Second Iteration~~~~~~~!
-            call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,secondLeap,meanphiSqINF)
+            call fieldLeap(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
             !~~~~~~~Last Step of Crank-Nicolson + Finding Phi~~~~~~~!
-            call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF)
+            call fieldHalfStepEuler(1,phi,dphidt,psi,dpsidt,z,dzdt)!,meanphiSqINF)
 
             !~~Update for the next time step and Snapshot field values~~!
             do j=lx,rx
@@ -216,6 +221,11 @@ do ivel=1,ny/dims(2)
              !~~~ Energy Calculation (snapshot) ~~~!
                 call energy(phi,dphidt,psi,dpsidt,z,dzdt,meanphiSqINF,totalE)
                 write(3,*)totalE
+                !!TESTING
+                call find_zeros(phi(:,0),zeros)
+                write(22,*)size(zeros)
+                write(22,*)zeros
+
 
              !~~~ Save last two snap field values into a different array for kink search later ~~~!
                 if(t==time_steps-timeInterval) phiLast2(:,0)=phi(:,1) !!gotta have time_steps to be multiple of nsnaps

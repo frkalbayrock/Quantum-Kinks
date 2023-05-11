@@ -4,8 +4,8 @@
   FC=mpifort
 # Put compile time options in FFLAGS
 
-# FLAGS = -O3 -Wall -g
-  FLAGS = -Ofast  #-real-size 64
+# FLAGS = -O3 -Wall -g -mcmodel=large
+  FLAGS = -Ofast -Wall -fno-automatic#-frecursive #-real-size 64
 
 OBJ = \
 zeroKinkModule.o\
@@ -16,7 +16,6 @@ encaps.o \
 eig.o \
 ic.o	\
 omegaIC.o \
-omegaREN.o \
 fieldHalfEuler.o \
 fieldLeap.o \
 fieldFlux.o \
