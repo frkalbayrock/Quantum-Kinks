@@ -5,7 +5,7 @@
 # Put compile time options in FFLAGS
 
 # FLAGS = -O3 -Wall -g -mcmodel=large
-  FLAGS = -Ofast -Wall -fno-automatic#-frecursive #-real-size 64
+  FLAGS = -Ofast -Wall #-fno-automatic #-real-size 64 -->-fno-auto: bu array limitini artiriyor ama sublarda local variable'larda deallocation yapmiyor nedense
 
 OBJ = \
 zeroKinkModule.o\

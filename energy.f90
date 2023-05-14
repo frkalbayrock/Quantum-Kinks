@@ -12,9 +12,9 @@ double precision :: intEZ, gEZ, gEZfwd, gEZbkd, kEZ, pEZ, kEF, gEF, pEF, intEF
 double precision :: kEZREN, gEZREN, pEZREN
 double precision :: classicalEF , quantumEZ, sumE, totalE
 double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization
-! !!TESTING
-! double precision :: intPHiZ, intPSiZ
-! double precision :: quanPHiZ,quanPSiZ
+!!TESTING
+double precision :: intPHiZ, intPSiZ
+double precision :: quanPHiZ,quanPSiZ
 
 ! !!Turn on only when necessary
 double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi, totalZE!, intEpsi
@@ -33,16 +33,16 @@ open(file='data/energies/psiKinenergy.dat',unit=1907)
 open(file='data/energies/psiGradenergy.dat',unit=1908)
 open(file='data/energies/energyZ.dat',unit=1909)
 
-! !!Turn on only when necessary
-! !Energy densities (must be closed at the end so there is no unnecessary data accumulation, we only need at a certain time)
-! open(file='data/energies/phi-ED.dat',unit=1951)
-! open(file='data/energies/psi-ED.dat',unit=1952)
+!!Turn on only when necessary
+!Energy densities (must be closed at the end so there is no unnecessary data accumulation, if we only need at a certain time)
+open(file='data/energies/phi-ED.dat',unit=1951)
+open(file='data/energies/psi-ED.dat',unit=1952)
 open(file='data/energies/Z-ED.dat',unit=1953)
-! !!TESTING
-! open(file='data/energies/PHiZ-ED.dat',unit=1961)
-! open(file='data/energies/PSiZ-ED.dat',unit=1962)
-! open(file='data/energies/interactionE1.dat',unit=1963)
-! open(file='data/energies/interactionE2.dat',unit=1964)
+!!TESTING
+open(file='data/energies/PHiZ-ED.dat',unit=1961)
+open(file='data/energies/PSiZ-ED.dat',unit=1962)
+open(file='data/energies/interactionE1.dat',unit=1963)
+open(file='data/energies/interactionE2.dat',unit=1964)
 
 
 !------Initialize energy densities and energy------!
@@ -61,17 +61,17 @@ open(file='data/energies/Z-ED.dat',unit=1953)
     totalE = 0.
     ! !!Turn on only when necessary
     ! !Separate energy/energy-densities for individual fields
-    ! EDphi=0.
-    ! EDpsi=0.
-    ! totalZE=0.
-    ! totalEphi=0.
-    ! totalPEphi=0.
-    ! totalKEphi=0.
-    ! totalGEphi=0.
-    ! totalEpsi=0.
-    ! totalKEpsi=0.
-    ! totalPEpsi=0.
-    ! totalGEpsi=0.
+    EDphi=0.
+    EDpsi=0.
+    totalZE=0.
+    totalEphi=0.
+    totalPEphi=0.
+    totalKEphi=0.
+    totalGEphi=0.
+    totalEpsi=0.
+    totalKEpsi=0.
+    totalPEpsi=0.
+    totalGEpsi=0.
 
 do j=lx,rx
     ! call derivative(j,0,phi,dphidx) 
@@ -97,9 +97,9 @@ do j=lx,rx
         gEZ = 0.
         pEZ = 0.
         intEZ=0.
-        ! !!TESTING
-        ! intPHiZ=0
-        ! intPSiZ=0
+        !!TESTING
+        intPHiZ=0
+        intPSiZ=0
     do k=lx,rx
         !-Kinetic energy density of  Z 
         kEZ = kEZ + (dzdt(1,j,k,0)**2. + dzdt(2,j,k,0)**2.)/2.
@@ -114,23 +114,23 @@ do j=lx,rx
         !-Interaction energy density of  Z-phi, Z-psi 
         intEZ = intEZ + (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)&
                             *( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
-        ! !!Getting individual interaction energies---TESTING
-        ! intPHiZ= intPHiZ + alpha/2.*phi(j,0)**2*( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
-        ! intPSiZ= intPSiZ + beta/2.*psi(j,0)**2.*( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
+        !!Getting individual interaction energies---TESTING
+        intPHiZ= intPHiZ + alpha/2.*phi(j,0)**2*( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
+        intPSiZ= intPSiZ + beta/2.*psi(j,0)**2.*( z(1,j,k,0)**2. + z(2,j,k,0)**2. )
 
     enddo
 
     !-Renormalization 
     intEZ = intEZ - (alpha/2.*phi(j,0)**2. + beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
-    ! !!TESTING
-    ! intPHiZ = intPHiZ - (alpha/2.*phi(j,0)**2.)*meanphiSqINF(j)
-    ! intPSiZ = intPSiZ - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
+    !!TESTING
+    intPHiZ = intPHiZ - (alpha/2.*phi(j,0)**2.)*meanphiSqINF(j)
+    intPSiZ = intPSiZ - (beta/2.*psi(j,0)**2.)*meanphiSqINF(j)
 
     !-Total energy density of Z along with interactions
     quantumEZ = (kEZ + gEZ + pEZ + intEZ)/dx**2      !<--Overall 1/dx^2 factor added here
-    ! !!TESTING
-    ! quanPHiZ=(kEZ + gEZ + pEZ + intPHiZ)/dx**2 
-    ! quanPSiZ=(kEZ + gEZ + pEZ + intPSiZ)/dx**2 
+    !!TESTING
+    quanPHiZ=(kEZ + gEZ + pEZ + intPHiZ)/dx**2 
+    quanPSiZ=(kEZ + gEZ + pEZ + intPSiZ)/dx**2 
 
     !-Zero-point energy
     kEZREN = 0.
@@ -151,13 +151,13 @@ do j=lx,rx
     enddo
         !Subtract zero point energy
     quantumEZ = quantumEZ - (kEZREN+gEZREN+pEZREN)/dx**2
-    ! !!TESTING
-    ! quanPHiZ=quanPHiZ-(kEZREN+gEZREN+pEZREN)/dx**2
-    ! quanPSiZ=quanPSiZ-(kEZREN+gEZREN+pEZREN)/dx**2
-    ! write(1961,*)quanPHiZ
-    ! write(1962,*)quanPSiZ
-    ! write(1963,*)quantumEZ-(kEZ+gEZ+pEZ)
-    ! write(1964,*)intEZ
+    !!TESTING
+    quanPHiZ=quanPHiZ-(kEZREN+gEZREN+pEZREN)/dx**2
+    quanPSiZ=quanPSiZ-(kEZREN+gEZREN+pEZREN)/dx**2
+    write(1961,*)quanPHiZ
+    write(1962,*)quanPSiZ
+    write(1963,*)quantumEZ-(kEZ+gEZ+pEZ)
+    write(1964,*)intEZ
 
     !-Total energy density
     sumE =  classicalEF + quantumEZ
@@ -167,38 +167,38 @@ do j=lx,rx
 
 
 
-    ! !!Turn on only when necessary!!
-    ! !---PHI Energy
-    ! kEphi = ((dphidt(j,0))**2.)/2
-    ! gEphi = ((dphidx(j,0))**2.)/2
-    ! pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
+    !!Turn on only when necessary!!
+    !---PHI Energy
+    kEphi = ((dphidt(j,0))**2.)/2
+    gEphi = ((dphidx(j,0))**2.)/2
+    pEphi = ( lambda*(phi(j,0)**2 - eta**2)**2 )/4
 
-    ! EDphi = kephi + gEphi + pEphi !phi energy density
-    ! totalEphi = totalEphi +  dx*(EDphi) !phi enegy
-    ! totalPEphi = totalPEphi + dx*(pEphi)
-    ! totalKEphi = totalKEphi + dx*(kEphi)
-    ! totalGEphi = totalGEphi + dx*(gEphi)
-    !  !Write phi energy density 
-    ! write(1951,*)EDphi
+    EDphi = kephi + gEphi + pEphi !phi energy density
+    totalEphi = totalEphi +  dx*(EDphi) !phi enegy
+    totalPEphi = totalPEphi + dx*(pEphi)
+    totalKEphi = totalKEphi + dx*(kEphi)
+    totalGEphi = totalGEphi + dx*(gEphi)
+     !Write phi energy density 
+    write(1951,*)EDphi
 
-    ! !---PSI Energy
-    ! kEpsi = ((dpsidt(j,0))**2. )/2.
-    ! gEpsi = ((dpsidx(j,0))**2. )/2.
-    ! pEpsi = ((mpsi*psi(j,0))**2.)/2.
+    !---PSI Energy
+    kEpsi = ((dpsidt(j,0))**2. )/2.
+    gEpsi = ((dpsidx(j,0))**2. )/2.
+    pEpsi = ((mpsi*psi(j,0))**2.)/2.
 
-    ! EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
-    ! totalEpsi = totalEpsi + dx*(EDpsi)! + intEpsi)
-    ! totalKEpsi = totalKEpsi + dx*(kEpsi)
-    ! totalPEpsi = totalPEpsi + dx*(pEpsi)
-    ! totalGEpsi = totalGEpsi + dx*(gEpsi)
-    !  !Write psi energy density 
-    ! write(1952,*)EDpsi
+    EDpsi = kEpsi + pEpsi + gEpsi !psi energy density
+    totalEpsi = totalEpsi + dx*(EDpsi)! + intEpsi)
+    totalKEpsi = totalKEpsi + dx*(kEpsi)
+    totalPEpsi = totalPEpsi + dx*(pEpsi)
+    totalGEpsi = totalGEpsi + dx*(gEpsi)
+     !Write psi energy density 
+    write(1952,*)EDpsi
 
 
     ! !!Turn on only when necessary
     ! !Write Z energy density and total Z-energy
     write(1953,*)quantumEZ
-    ! totalZE = totalZE + dx*quantumEZ
+    totalZE = totalZE + dx*quantumEZ
 
     
 
@@ -206,17 +206,17 @@ enddo
 ! print*,"TOTAL ENERGY: ",totalE
 
 
-! !! Turn on only when necessary
-! write(1901,*)totalEphi
-! write(1902,*)totalEpsi
-! write(1903,*)totalPEphi
-! write(1904,*)totalKEphi
-! write(1905,*)totalGEphi
-! write(1906,*)totalPEpsi
-! write(1907,*)totalKEpsi
-! write(1908,*)totalGEpsi
-! write(1909,*)totalZE
-! !Closing energy density recorders so there is no data unnecessary data accumulation)
+!! Turn on only when necessary
+write(1901,*)totalEphi
+write(1902,*)totalEpsi
+write(1903,*)totalPEphi
+write(1904,*)totalKEphi
+write(1905,*)totalGEphi
+write(1906,*)totalPEpsi
+write(1907,*)totalKEpsi
+write(1908,*)totalGEpsi
+write(1909,*)totalZE
+!Closing energy density recorders so there is no data unnecessary data accumulation)
 ! close(1951)
 ! close(1952)
 ! close(1953)

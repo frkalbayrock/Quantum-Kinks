@@ -26,17 +26,17 @@ subroutine findKinks(phi)
     integer :: iopt=0,k=3,m=N+2,nest=1008, ipar=1, idim=1
     integer ,parameter ::  lwrk=28000, nc=1008
     integer ::  mx=N+2
-    integer ::  ier,nn
+    integer ::  ier=0,nn=0
     ! double precision ,dimension(nc) :: c !!MAYBE CHANGE THESE TOO TO REAL
-    real ,dimension(nc) :: c
+    real ,dimension(nc) :: c=0
     ! double precision ,dimension(lwrk) :: wrk
-    real ,dimension(lwrk) :: wrk
-    integer, dimension(1008) :: iwrk
-    double precision, dimension(lx-1:rx+1) :: v
-    real, dimension(N+2) :: u,x,w=1.0
-    real :: s
-    real , dimension(1008) :: t
-    real :: fp
+    real ,dimension(lwrk) :: wrk=0
+    integer, dimension(1008) :: iwrk=0
+    double precision, dimension(lx-1:rx+1) :: v=0
+    real, dimension(N+2) :: u=0,x=0,w=1.0
+    real :: s=0
+    real , dimension(1008) :: t=0
+    real :: fp=0
     
     open(file='data/phiOG.dat',unit=101)
     open(file='data/phiSmooth.dat',unit=102)

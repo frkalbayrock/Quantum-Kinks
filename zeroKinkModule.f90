@@ -24,7 +24,7 @@ module zeroKinkModule
         !Set zero(root) counter to zero initially
 
         allocate(zeroArray(0),stat=ierr) !allocate the array with size 0 to be able to add zeros later.
-            if(ierr /= 0) print*, "Allocation ERROR!","asdljasdkja"
+            if(ierr /= 0) print*, "Allocation ERROR!-1","asdljasdkja"
         
         do j=lx,rx
     
@@ -98,7 +98,7 @@ module zeroKinkModule
 
     
         allocate(zeroSmooth(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-2"
         
         !---Iron out the wrinkles---!
         do j=1,size(zeroArray)
@@ -106,7 +106,7 @@ module zeroKinkModule
 
             if (allocated(zeroTemp).eqv..FALSE.) then
                 allocate(zeroTemp(0),stat=ierr)
-                    if(ierr /= 0) print*, "Allocation ERROR!"
+                    if(ierr /= 0) print*, "Allocation ERROR!-3"
             endif
 
             !Runs until the last entry in the zero array
@@ -207,14 +207,14 @@ module zeroKinkModule
         deallocate(zeroSmooth,stat=ierr)
                 if(ierr /= 0) print*, "Deallocation ERROR!"
         allocate(zeroSmooth(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-4"
         
         !treat zeroArrayTemp as zeroArray from now on
         do j=1,size(zeroArrayTemp)
 
             if (allocated(zeroTemp).eqv..FALSE.) then
                 allocate(zeroTemp(0),stat=ierr)
-                    if(ierr /= 0) print*, "Allocation ERROR!"
+                    if(ierr /= 0) print*, "Allocation ERROR!-5"
             endif
 
 
@@ -316,9 +316,9 @@ module zeroKinkModule
                                                                          !between zeros symmetric around 0 (in smoothzeros)
 
         allocate(zeroFinal(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-6"
         allocate(zeroSmoothFixed(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-7"
 
 
         !----Symmetrize the zeroSmooth array----! 
@@ -436,7 +436,7 @@ module zeroKinkModule
                 deallocate(zero1,stat=ierr)
                     if(ierr /= 0) print*, "Deallocation ERROR!"
                 allocate(zero1(0),stat=ierr)
-                    if(ierr /= 0) print*, "Allocation ERROR!"
+                    if(ierr /= 0) print*, "Allocation ERROR!-8"
                 !-Reconstruct zero1 by comparing to zero0
                 do j=1,size(zero0)
                     count=0!!
@@ -463,7 +463,7 @@ module zeroKinkModule
                 deallocate(zero0,stat=ierr)
                     if(ierr /= 0) print*, "Deallocation ERROR!"
                 allocate(zero0(0),stat=ierr)
-                    if(ierr /= 0) print*, "Allocation ERROR!"
+                    if(ierr /= 0) print*, "Allocation ERROR!-9"
                 !-Reconstruct zero0 by comparing to zero1
                 do j=1,size(zero1)
                     count=0!!
@@ -540,11 +540,11 @@ module zeroKinkModule
         
 
         allocate(kinks(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-10"
         allocate(kinks0(0),stat=ierr)
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-11"
         allocate(zeros(size(zero0),0:1),stat=ierr) !0:1 is the time coordinate
-            if(ierr /= 0) print*, "Allocation ERROR!"
+            if(ierr /= 0) print*, "Allocation ERROR!-12"
         zeros(:,0)=zero0
         zeros(:,1)=zero1
 
