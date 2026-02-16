@@ -41,10 +41,17 @@ This code is provided to ensure the transparency of the results presented in the
 If referencing this work or using the logic within this implementation, please cite:
 
 ```bibtex
-@article{Albayrak:2023creating,
-  title={Creating kinks with quantum mediation},
-  author={Albayrak, Omer and Vachaspati, Tanmay},
-  journal={arXiv preprint arXiv:2308.01962},
-  year={2024},
-  url={[https://arxiv.org/abs/2308.01962](https://arxiv.org/abs/2308.01962)}
+@article{Albayrak:2023dul,
+    author = "Albayrak, Omer and Vachaspati, Tanmay",
+    title = "{Creating kinks with quantum mediation}",
+    eprint = "2308.01962",
+    archivePrefix = "arXiv",
+    primaryClass = "hep-ph",
+    reportNumber = "CERN-TH-2023-154",
+    doi = "10.1103/PhysRevD.109.036001",
+    journal = "Phys. Rev. D",
+    volume = "109",
+    number = "3",
+    pages = "036001",
+    year = "2024"
 }
