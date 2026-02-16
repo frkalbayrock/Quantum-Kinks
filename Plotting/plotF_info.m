@@ -1,7 +1,7 @@
 function  a = plotF_info()
 
 %Get info about left-right ends of discrete space,dx,time steps,dt,number of snapshots
-infofile = fopen("data/info.dat", "r");
+infofile = fopen("../data/info.dat", "r");
 a = fscanf(infofile,'%f',6);
 % lx_unitless=a(1);
 % rx_unitless=a(2);

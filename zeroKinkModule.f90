@@ -299,7 +299,7 @@ module zeroKinkModule
 
     !------------------------------------------------------------------------------------------------!
     !------------------------------------------------------------------------------------------------!
-    subroutine zerosMatch(zeroOG,zeroSmooth,zeroFinal) 
+    subroutine zerosMatch(zeroOG,zeroSmooth,zeroFinal,errorFlag) 
         !This will match the zeros of the smooth function
         !which are more likely to be kinks to the zeros in the original data.
         !We have to do this because smoothing will affect the positions 
@@ -310,6 +310,7 @@ module zeroKinkModule
         double precision, allocatable, dimension(:), intent(out) :: zeroFinal
         double precision, allocatable, dimension(:) :: zeroSmoothFixed  !where we removed the zeros that don't have partner.
         double precision :: currentZero
+        integer, intent(inout) :: errorFlag
         integer :: j,i,ierr, flag, count
         double precision, parameter :: kinkHalfWidht=sqrt(2.d0/lambda)*1/eta     !!can be put in parameters.inc
         double precision ,parameter :: distanceCriteria = 3.5d0          !How much of a difference is allowed 
@@ -359,7 +360,7 @@ module zeroKinkModule
             flag=1  !Flag is up; assume no partner, if there is one lower the flag
             do j=1,size(zeroFinal)
                 if (i/=j) then
-                    if (abs(abs(currentZero)-abs(zeroFinal(j))) < 0.5d0) then
+                    if (abs(abs(currentZero)-abs(zeroFinal(j))) < 1.4d0) then
                         flag=0
                     endif
                 endif
@@ -382,14 +383,15 @@ module zeroKinkModule
             count=0
             currentZero=zeroFinal(i)
             do j=1,size(zeroFinal)
-                if (abs(currentZero-zeroFinal(j)) < 1.0d0) then
+                if (abs(currentZero-zeroFinal(j)) < 2.8d0) then
                     count=count+1
                 endif
             enddo
             if (count>1) then
                 print*,"---Duplicate data---"
                 print*,"Stopping the run"
-                stop
+                errorFlag=1
+                return
             endif
         enddo
 
@@ -404,7 +406,7 @@ module zeroKinkModule
 
     !------------------------------------------------------------------------------------------------!
     !------------------------------------------------------------------------------------------------!
-    subroutine zeros_check(zero0,zero1) 
+    subroutine zeros_check(zero0,zero1,errorFlag)
 
         !Check if the zeros from t0 to t1 changes
         !If changes we need to clear the data (not done yet)
@@ -417,6 +419,7 @@ module zeroKinkModule
         double precision , parameter :: distance=1.5d0  !to check t0t1 zeros closeness !!might change it 
                                                        !!need changing anyway since we will look at further time apart t0-t1
         integer :: j,i,ierr
+        integer, intent(inout) :: errorFlag
         double precision , parameter :: interval=5 !!move it to parameters.inc
         integer :: count!!
 
@@ -454,7 +457,8 @@ module zeroKinkModule
                         print*,"Attempt failed!"    !!(if we test it and get this message we gotta change stuff from earlier)
                         print*,"Error occured when comparing t0vst1 zeros"
                         print*,"STOPPING THE PROGRAM"
-                        stop
+                        errorFlag=2
+                        return
                     endif
                 enddo
             elseif (size(zero0)>size(zero1)) then
@@ -478,7 +482,8 @@ module zeroKinkModule
                         print*,"Attempt failed!"    !!(if we test it and get this message we gotta change stuff from earlier)
                         print*,"Error occured when comparing t0vst1 zeros"
                         print*,"STOPPING THE PROGRAM"
-                        stop
+                        errorFlag=2
+                        return
                     endif
                 enddo
             endif

@@ -1,6 +1,6 @@
 clear all 
 
-fileamp = fopen("data/initial configuration_psi.dat", "r");
+fileamp = fopen("../data/initial configuration_psi.dat", "r");
 %fileamp = fopen("data/test_der.dat", "r");
 %Initilize the arrays
 coordX(1)=0;
@@ -30,6 +30,15 @@ end
 
 %---Get data
 coordY = fscanf(fileamp,'%f', size);
+
+%%
+latCounter=0;
+for i=1:length(coordY)
+    if coordY(i)>10^-3
+        latCounter = latCounter+1;
+    end
+end
+fprintf("Number of Lattice points inside Gaussian: %f\n",latCounter)
    
 %---Plot
 plot(coordX,coordY);

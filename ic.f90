@@ -22,7 +22,7 @@ double precision :: g_gamma
 
 ! double precision, parameter :: g_amp = 10
 double precision, parameter :: x0 = 15.
-double precision, parameter :: g_k=0.10d0
+double precision, parameter :: g_k=0.4d0!0.10d0
 ! double precision, parameter :: g_v=-0.6
 ! double precision, parameter :: g_gamma = 1/sqrt(1-g_v**2)
 !-----------------------------------------------------!

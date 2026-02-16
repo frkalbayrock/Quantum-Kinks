@@ -1,4 +1,4 @@
-subroutine findKinks(phi)
+subroutine findKinks(phi,errorFlag)
     
     !This subroutine 
 
@@ -6,6 +6,7 @@ subroutine findKinks(phi)
     implicit none
     include 'parameters.inc'
     integer :: timeInterval
+    integer, intent(out) :: errorFlag       !1: error for zerosMatch , 2:error for zerosCheck
     !Main variables
     double precision, dimension(lx:rx,0:1) :: phi
     integer j,i,time
@@ -38,6 +39,7 @@ subroutine findKinks(phi)
     real , dimension(1008) :: t=0
     real :: fp=0
     
+    errorFlag=0 !Error flag is lowered initially.
     open(file='data/phiOG.dat',unit=101)
     open(file='data/phiSmooth.dat',unit=102)
 
@@ -98,7 +100,8 @@ subroutine findKinks(phi)
 
         
     !----Match the zeros of smoothed and original
-        call zerosMatch(zeroArrayPerm,zeroArrayPermSmooth,zeroFinal)
+        call zerosMatch(zeroArrayPerm,zeroArrayPermSmooth,zeroFinal,errorFlag)
+        if (errorFlag==1) return
 
     !---Save the matched zeros to distinct arrays
         if(time==0) then
@@ -124,7 +127,8 @@ subroutine findKinks(phi)
 
 !-----------------------------Find the kinks--------------------------!
     !-----Check if these arrays contain the similar roots and clean if there are mismatches
-        call zeros_check(zerost0,zerost1)
+        call zeros_check(zerost0,zerost1,errorFlag)
+        if (errorFlag==2) return
 
         !Zeros are cleaned and matched for different time steps
         !Now check these zeros for kinks

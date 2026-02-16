@@ -14,7 +14,7 @@ double precision :: classicalEF , quantumEZ, sumE, totalE
 double precision , dimension(lx:rx) ::  meanphiSqINF                  !<phi_q^2> at t=0 used for renormalization
 !!TESTING
 double precision :: intPHiZ, intPSiZ
-double precision :: quanPHiZ,quanPSiZ
+double precision :: quanPHiZ,quanPSiZ, quanFree
 
 ! !!Turn on only when necessary
 double precision :: kEphi,kEpsi ,gEphi,gEpsi, pEphi,pEpsi, totalEphi,totalEpsi, totalZE!, intEpsi
@@ -43,6 +43,9 @@ open(file='data/energies/PHiZ-ED.dat',unit=1961)
 open(file='data/energies/PSiZ-ED.dat',unit=1962)
 open(file='data/energies/interactionE1.dat',unit=1963)
 open(file='data/energies/interactionE2.dat',unit=1964)
+open(file='data/energies/quanFree.dat',unit=1965)
+open(file='data/energies/phiZ-ed-nodynamicsZ.dat',unit=1966)
+open(file='data/energies/psiZ-ed-nodynamicsZ.dat',unit=1967)
 
 
 !------Initialize energy densities and energy------!
@@ -131,6 +134,7 @@ do j=lx,rx
     !!TESTING
     quanPHiZ=(kEZ + gEZ + pEZ + intPHiZ)/dx**2 
     quanPSiZ=(kEZ + gEZ + pEZ + intPSiZ)/dx**2 
+    quanFree=(kEZ + gEZ + pEZ)/dx**2
 
     !-Zero-point energy
     kEZREN = 0.
@@ -154,10 +158,15 @@ do j=lx,rx
     !!TESTING
     quanPHiZ=quanPHiZ-(kEZREN+gEZREN+pEZREN)/dx**2
     quanPSiZ=quanPSiZ-(kEZREN+gEZREN+pEZREN)/dx**2
+    quanFree=quanFree-(kEZREN+gEZREN+pEZREN)/dx**2
     write(1961,*)quanPHiZ
     write(1962,*)quanPSiZ
     write(1963,*)quantumEZ-(kEZ+gEZ+pEZ)
-    write(1964,*)intEZ
+    write(1964,*)intEZ/dx**2
+    write(1965,*)quanFree
+    write(1966,*)intPHiZ/dx**2
+    write(1967,*)intPSiZ/dx**2
+
 
     !-Total energy density
     sumE =  classicalEF + quantumEZ

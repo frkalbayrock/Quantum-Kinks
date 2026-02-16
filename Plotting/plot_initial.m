@@ -1,6 +1,6 @@
 clear all 
 
-fileamp = fopen("data/initial configuration_phi.dat", "r");
+fileamp = fopen("../data/initial configuration_phi.dat", "r");
 %Initilize the arrays
 coordX(1)=0;
 coordY(1)=0;

@@ -7,6 +7,7 @@ include 'mpif.h'
 !============================================================================!
 include 'parameters.inc'
 integer :: timeInterval
+integer :: errorFlag
 double precision , dimension(lx:rx,0:1) :: phi, dphidt, psi, dpsidt  !Fields and their time and space derivatives
 double precision , dimension(2,lx:rx,lx:rx,0:1) :: z, dzdt           !CQC matrices related to the quantum field
 double precision , dimension(lx:rx) ::  meanphiSqINF                 !<phi_q^2> at t=0 used for renormalization
@@ -115,6 +116,10 @@ double precision , allocatable , dimension(:) :: zeros
     ! call MPI_BARRIER(MPI_COMM_WORLD,ierr)
     call execute_command_line('mkdir -p dataAll1')
     call chdir('dataAll1')
+
+    ! !
+    ! call execute_command_line('mkdir -p data')
+    ! call chdir('data')
 
 ! !----------Search for kinks with changing velocity and amplitude------------!
 do ivel=1,ny/dims(2)
@@ -239,7 +244,12 @@ do ivel=1,ny/dims(2)
         enddo 
 
         !Check for kinks
-        call findKinks(phiLast2)
+        call findKinks(phiLast2,errorFlag)
+        if (errorFlag/=1) then
+            print*,'Error occured at v=',vel,'A=',amp,'errorFlag=',errorFlag
+            ! call MPI_FINALIZE(ierr)
+            ! stop
+        endif
 
         !Closing data files
         close(unit=1)
