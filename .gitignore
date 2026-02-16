@@ -33,6 +33,7 @@
 *.app
 
 #Folders with data, animations, results etc.
+Plotting/
 data/
 dataAll/
 .vscode/
@@ -40,7 +41,4 @@ Plots and movies/
 testing.m
 .DS_Store
 *.m
-Plotting/
-Plotting/plot_initial_psi.m
-Plotting/plot_initial.m
-Plotting/plotF_info.m
+
